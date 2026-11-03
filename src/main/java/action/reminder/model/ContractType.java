@@ -11,6 +11,7 @@ public enum ContractType {
     OVERTIME_SPECIALIST("Overtime Specialist", ContractActionType.overtime),
     SPECIALIST("Specialist", null),
     CORPORATE_RESTRUCTURING("Corporate Restructuring", ContractActionType.all),
+    POP_UP("Pop up rewards", ContractActionType.all),
     CATERING_CONTRACTS("Catering Contracts", null),
     ACTIVE_CONTRACT("Active Contract", null),
     UNKNOWN("Unknown", null);

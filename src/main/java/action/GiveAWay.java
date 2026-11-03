@@ -75,6 +75,7 @@ public class GiveAWay extends Action {
     String react;
     Long recruiter;
     boolean openGiveaway;
+    int tasksEndHour;
 
     public GiveAWay() {
         param = "ouistartgift";
@@ -86,6 +87,7 @@ public class GiveAWay extends Action {
         recruiter = Long.parseLong(config.get("recruiter"));
         chefRole = Long.parseLong(config.get("chefRole"));
         openGiveaway = Boolean.parseBoolean(config.get("openGiveaway", "false"));
+        tasksEndHour = Integer.parseInt(config.get("tasksEndHour"));
 
     }
 
@@ -196,12 +198,12 @@ public class GiveAWay extends Action {
 
 
 
-        LocalDateTime endTime = now.plusDays(1).withMinute(1);
+        LocalDateTime endTime = now.plusDays(1).withMinute(1).withHour(tasksEndHour);
         runGiveAWay(ChronoUnit.MINUTES.between(now, endTime));
 
         //do sheet reminder
         Utils.addReminder(SystemReminderType.giveaway, Timestamp.valueOf(endTime), msg.id().toString(), winner);
-        if (now.getDayOfWeek() == DayOfWeek.FRIDAY) {
+        if (now.getDayOfWeek() == DayOfWeek.THURSDAY) {
             SheetReader reader = new SheetReader();
             try {
                 dmMe(reader.getDutyForTomorrow());

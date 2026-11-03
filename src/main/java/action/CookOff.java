@@ -61,7 +61,7 @@ public class CookOff extends Action {
                 //post to oui
                 client.getChannelById(Snowflake.of("1362036275821019196")).createMessage("<@&1362018134827208714>, Cookoff in "+cookOffType+" now at <#" + cookOffChannelLink + "> ").block();
                 //post to pond
-                client.getChannelById(Snowflake.of("1447645140243054609")).createMessage("<@&1432622793622818816>, Cookoff in "+cookOffType+" now at <#" + cookOffChannelLink + "> ").block(
+                client.getChannelById(Snowflake.of("1447645140243054609")).createMessage("<@&1432622793622818816>, Cookoff in "+cookOffType+" now at <#" + cookOffChannelLink + "> ").block();
             } catch (Throwable e) {
                 printException(e);
             }

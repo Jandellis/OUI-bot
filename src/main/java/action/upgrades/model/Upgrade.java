@@ -9,14 +9,16 @@ public class Upgrade {
     Integer position;
     boolean optional = false;
     boolean hire = false;
+    String emote;
 
-    public Upgrade(String name, String fullName, int boost, int cost, int max) {
+    public Upgrade(String name, String fullName, int boost, int cost, int max, String emote) {
         this.name = name;
         this.fullName = fullName;
         this.cost = cost;
         this.boost = boost;
         this.max = max;
         this.position = null;
+        this.emote = emote;
     }
 
     public String getName() {
@@ -57,5 +59,9 @@ public class Upgrade {
 
     public void setHire(boolean hire) {
         this.hire = hire;
+    }
+
+    public String getEmote() {
+        return emote;
     }
 }

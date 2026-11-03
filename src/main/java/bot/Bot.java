@@ -31,6 +31,7 @@ import action.reminder.EmbedMessage;
 import action.reminder.EnableProfile;
 import action.reminder.Help;
 import action.reminder.Olympics;
+import action.reminder.Popup;
 import action.reminder.React;
 import action.reminder.Sleep;
 import action.sm.AddAlert;
@@ -306,11 +307,11 @@ public class Bot {
                             .then(gateway.onDisconnect()).subscribe();
 //                            .block(); // We use .block() as there is not another non-daemon thread and the jvm would close otherwise.
 
-                            gateway.on(MessageUpdateEvent.class, event -> Mono.fromRunnable(() -> {
-                                logger.info("MessageUpdateEvent fired for message: {} in channel: {}",
-                                        event.getMessageId().asString(),
-                                        event.getChannelId().asString());
-                            })).subscribe();
+//                            gateway.on(MessageUpdateEvent.class, event -> Mono.fromRunnable(() -> {
+//                                logger.info("MessageUpdateEvent fired for message: {} in channel: {}",
+//                                        event.getMessageId().asString(),
+//                                        event.getChannelId().asString());
+//                            })).subscribe();
                     DatabaseUtils databaseUtils = DatabaseUtils.getInstance();
                     databaseUtils.setGateway(gateway);
 
@@ -347,6 +348,7 @@ public class Bot {
                             .and(new EnableProfile().action(gateway, client))
                             .and(new React().action(gateway, client))
                             .and(new Help().action(gateway, client))
+                            .and(new Popup().action(gateway, client))
                             .and(new action.reminder.Message().action(gateway, client))
 //                            .and(new CreateBoostReminder().action(gateway, client))
                             .and(new Heartbeat().action(gateway, client))

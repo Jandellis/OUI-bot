@@ -4,6 +4,7 @@ import action.reminder.EmbedAction;
 import discord4j.common.util.Snowflake;
 import discord4j.core.object.Embed;
 import discord4j.core.object.entity.Message;
+import discord4j.discordjson.json.ChannelModifyRequest;
 import discord4j.discordjson.json.EmbedData;
 import reactor.core.publisher.Mono;
 
@@ -16,6 +17,7 @@ public class Karen extends Action implements EmbedAction {
     String customerChannel2;
     String customerChannel3;
     String customerChannel4;
+    String customerChannel5;
     String customerChannelPond;
     String customerChannelPond2;
     String customerChannelPond3;
@@ -46,6 +48,7 @@ public class Karen extends Action implements EmbedAction {
         customerChannel2 = "1162172605541920811";
         customerChannel3 = "1165959960388190259";
         customerChannel4 = "1451413132009410731";
+        customerChannel5 = "1541219979037376603";
         customerPing = "931599227824517151";
 //        customerPingPond = "1242154110304915478";
 //        customerChannelPond = "1229039354664452217";
@@ -60,43 +63,9 @@ public class Karen extends Action implements EmbedAction {
             if (message.getChannelId().asString().equals(customerChannel) ||
                     message.getChannelId().asString().equals(customerChannel2)||
                     message.getChannelId().asString().equals(customerChannel3)||
-                    message.getChannelId().asString().equals(customerChannel4) ){
+                    message.getChannelId().asString().equals(customerChannel4)||
+                    message.getChannelId().asString().equals(customerChannel5) ){
                 if (message.getData().author().id().asString().equals(customerBot)) {
-
-                    //check if its an interaction
-                    //check if its an add command or a remove command
-
-
-//                    if (message.getData().interaction().toOptional().isPresent()) {
-//
-//                        String userId = message.getData().interaction().get().user().id().toString();
-//
-//                        String action = message.getData().interaction().get().name();
-//                        dmMe( userId+"message" + message.toString());
-//                        dmMe( userId+action+"message" +message.getData().embeds().size());
-//                        if (action.toLowerCase().contains("remove") || action.toLowerCase().contains("upgrade")) {
-////                            try {
-////                                Thread.sleep(1000);
-////                            } catch (InterruptedException e) {
-////                                e.printStackTrace();
-////                            }
-//                            List<EmbedData> embeds = checkEmbeds(message, true);
-//                            if (action.toLowerCase().contains("remove")) {
-//                                if (embeds.get(0).description().get().contains("You have removed your")) {
-//                                    String msg = "BOO :( <@" + userId + "> removed multiplier in https://discord.com/channels/840395541791768599/" + message.getChannelId().asLong() + "/" + message.getId().asLong();
-//                                    client.getChannelById(Snowflake.of(office)).createMessage(msg).block();
-//                                }
-//                            }
-//
-//                            if (action.toLowerCase().contains("upgrade")) {
-//                                if (embeds.get(0).description().get().contains("Customer bot has been upgraded to a")) {
-//                                    String msg = "YAY!! :) <@" + userId + "> added multiplier in https://discord.com/channels/840395541791768599/" + message.getChannelId().asLong() + "/" + message.getId().asLong();
-//                                    client.getChannelById(Snowflake.of(office)).createMessage(msg).block();
-//                                }
-//                            }
-//                        }
-//
-//                    }
                     if (message.getContent().contains(param2) || message.getContent().contains(param3)) {
                         logger.info("got sell");
 
@@ -217,7 +186,8 @@ public class Karen extends Action implements EmbedAction {
             if (message.getChannelId().asString().equals(customerChannel) ||
                     message.getChannelId().asString().equals(customerChannel2)||
                     message.getChannelId().asString().equals(customerChannel3)||
-                    message.getChannelId().asString().equals(customerChannel4) ) {
+                    message.getChannelId().asString().equals(customerChannel4)||
+                    message.getChannelId().asString().equals(customerChannel5) ) {
                 if (message.getData().author().id().asString().equals(customerBot)) {
                     logger.info("got karen message");
 
@@ -228,19 +198,20 @@ public class Karen extends Action implements EmbedAction {
                         String userId = message.getData().interaction().get().user().id().toString();
 
                         String action = message.getData().interaction().get().name();
-    //                        dmMe( userId+"message" + message.toString());
-    //                        dmMe( userId+action+"message" +message.getData().embeds().size());
                         if (action.toLowerCase().contains("remove") || action.toLowerCase().contains("upgrade")) {
-    //                            try {
-    //                                Thread.sleep(1000);
-    //                            } catch (InterruptedException e) {
-    //                                e.printStackTrace();
-    //                            }
-//                            List<EmbedData> embeds = checkEmbeds(message, true);
                             if (action.toLowerCase().contains("remove")) {
                                 if (embedData.get(0).description().get().contains("You have removed your")) {
                                     String msg = "BOO :( <@" + userId + "> removed multiplier in https://discord.com/channels/840395541791768599/" + message.getChannelId().asLong() + "/" + message.getId().asLong();
                                     client.getChannelById(Snowflake.of(office)).createMessage(msg).block();
+
+                                    String oldName = client.getChannelById(message.getChannelId()).getData().block().name().get();
+                                    int oldCount = Integer.parseInt(oldName.split("-")[1].replace("x", ""));
+                                    int newCount = oldCount - Integer.parseInt(embedData.get(0).description().get().split("`")[1].replace("x", ""));
+
+
+                                    String newName = "🧍‍customer-"+newCount+"x";
+                                    ChannelModifyRequest change = ChannelModifyRequest.builder().name(newName).build();
+                                    client.getChannelById(message.getChannelId()).modify(change, "updating channel stats").block();
                                 }
                             }
 
@@ -248,6 +219,15 @@ public class Karen extends Action implements EmbedAction {
                                 if (embedData.get(0).description().get().contains("Customer bot has been upgraded to a")) {
                                     String msg = "YAY!! :) <@" + userId + "> added multiplier in https://discord.com/channels/840395541791768599/" + message.getChannelId().asLong() + "/" + message.getId().asLong();
                                     client.getChannelById(Snowflake.of(office)).createMessage(msg).block();
+                                    client.getGuildById(Snowflake.of(guildId)).addMemberRole(
+                                            Snowflake.of(userId),
+                                            Snowflake.of("928180568628269056"),
+                                            "boosted customer").block();
+                                    String newName = "🧍‍customer-"+embedData.get(0).description().get().split("`")[1];
+                                    ChannelModifyRequest change = ChannelModifyRequest.builder().name(newName).build();
+                                    client.getChannelById(message.getChannelId()).modify(change, "updating channel stats").block();
+
+
                                 }
                             }
                         }

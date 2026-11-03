@@ -77,11 +77,12 @@ public class UserUpgrades {
     public String getEmote() {
         return emote;
     }
-    public void setEmote(boolean hire) {
-        if (hire) {
-            emote = ":person_raising_hand:";
-        } else {
-            emote = ":wrench:";
-        }
+    public void setEmote(String emote) {
+        this.emote = emote;
+//        if (hire) {
+//            emote = ":person_raising_hand:";
+//        } else {
+//            emote = ":wrench:";
+//        }
     }
 }

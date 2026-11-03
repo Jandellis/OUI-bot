@@ -68,11 +68,11 @@ public class WeeklyReset extends Action {
         try {
             String action = getAction(message);
             if (action != null && hasPermission(message) ) {
-                runTask(message.getChannelId().asString(), false);
-            }
-            action = getAction(message, "cycorrect");
-            if (action != null && hasPermission(message) ) {
                 runTask(message.getChannelId().asString(), true);
+            }
+            action = getAction(message, "cyincorrect");
+            if (action != null && hasPermission(message) ) {
+                runTask(message.getChannelId().asString(), false);
             }
         } catch (Exception e) {
             printException(e);
@@ -156,7 +156,7 @@ public class WeeklyReset extends Action {
                 ).block();
 
 
-                runTask("841078057565814845", false);
+                runTask("841078057565814845", true);
                 create();
             }
         };

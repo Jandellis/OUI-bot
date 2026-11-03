@@ -301,6 +301,8 @@ public class Contracts extends Action  {
                     if (contract.getHourIncomeBuff() > 0)
                         hourIncome =  ReminderUtils.loadProfileIncome(profile.getName());
 
+                    //use these for the popup rewards
+                    // create a new contract with the rewards populated in it
                     long flex = getFlexValues(profile, contract, message, flexStats, hourIncome);
                     long flexBaseline = getBaselineFlexValues(profile, message, flexStats, hourIncome);
                     long defaultValue = getDefaultValues(profile, contract, freshMessage, hourIncome);
@@ -468,7 +470,7 @@ public class Contracts extends Action  {
         }
     }
 
-    private String getEmote(double change) {
+    public String getEmote(double change) {
         String direction = "increase <a:up:1015020767244714004>";
         if (change < 0) {
             direction = "decrease <a:down:1015020716929851453>";

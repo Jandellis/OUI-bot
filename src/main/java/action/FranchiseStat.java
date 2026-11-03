@@ -167,12 +167,12 @@ public class FranchiseStat extends Action implements EmbedAction {
                         }
 
 
-                        int votes = Integer.parseInt(lines[2].split("`")[1].split("/")[0].replace(",", ""));
+                        int votes = Integer.parseInt(lines[3].split("`")[1].split("/")[0].replace(",", ""));
                         double voteAvg = votes / days;
 //                                double voteEstimate = voteAvg * 7;
 
                         double voteEstimate = votes / pecentage;
-                        int ot = Integer.parseInt(lines[5].split("`")[1].split("/")[0].replace(",", ""));
+                        int ot = Integer.parseInt(lines[6].split("`")[1].split("/")[0].replace(",", ""));
                         double otAvg = ot / days;
 //                                double otEstimate = otAvg * 7;
                         double otEstimate = ot / pecentage;

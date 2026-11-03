@@ -11,7 +11,6 @@ import action.upgrades.model.Upgrade;
 import action.upgrades.model.UserUpgrades;
 import discord4j.core.event.domain.message.ReactionAddEvent;
 import discord4j.core.object.entity.Message;
-import discord4j.core.object.emoji.Emoji;
 import discord4j.core.spec.EmbedCreateSpec;
 import discord4j.discordjson.json.EmbedData;
 import discord4j.rest.util.Color;
@@ -53,6 +52,13 @@ public class BuyUpgrade extends Action implements EmbedAction {
 
     String reloadEmote = "\uD83D\uDD04";
 
+    String decoEmote =  ":sunflower:";
+    String hireEmote =  ":man_cook:";
+    String adEmote =  ":newspaper:";
+    String upEmote =  ":construction_site:";
+    String extraEmote =  ":wrench:";
+
+
     public BuyUpgrade() {
         paramUp = "cyUp";
         paramStats = "cyStats";
@@ -60,228 +66,228 @@ public class BuyUpgrade extends Action implements EmbedAction {
 
 
         //hire
-        mall.addUpgrade("cashier", "Cashier", 10, 250, 35, true);
-        mall.addUpgrade("associate", "Inventory Associate", 15, 500, 35, true);
-        mall.addUpgrade("janitor", "Janitor", 20, 1000, 35, true);
-        mall.addUpgrade("security", "Security Guard", 25, 2000, 30, true);
-        mall.addUpgrade("sales", "Sales Associate", 40, 2500, 35, true);
-        mall.addUpgrade("leader", "Team Leader", 65, 3500, 35, true);
-        mall.addUpgrade("manager", "Store Manager", 150, 5000, 35, true);
+        mall.addUpgrade("cashier", "Cashier", 10, 250, 35, hireEmote);
+        mall.addUpgrade("associate", "Inventory Associate", 15, 500, 35, hireEmote);
+        mall.addUpgrade("janitor", "Janitor", 20, 1000, 35, hireEmote);
+        mall.addUpgrade("security", "Security Guard", 25, 2000, 30, hireEmote);
+        mall.addUpgrade("sales", "Sales Associate", 40, 2500, 35, hireEmote);
+        mall.addUpgrade("leader", "Team Leader", 65, 3500, 35, hireEmote);
+        mall.addUpgrade("manager", "Store Manager", 150, 5000, 35, hireEmote);
         //deco
-        mall.addUpgrade("chair", "Chair", 5, 150, 40);
-        mall.addUpgrade("booth", "Booth", 10, 500, 35);
-        mall.addUpgrade("display", "Display", 30, 2500, 30);
-        mall.addUpgrade("buffet", "Buffet", 100, 50000, 6);
-        mall.addUpgrade("screen", "Flat Screen", 400, 2000000, 4);
+        mall.addUpgrade("chair", "Chair", 5, 150, 40, decoEmote);
+        mall.addUpgrade("booth", "Booth", 10, 500, 35, decoEmote);
+        mall.addUpgrade("display", "Display", 30, 2500, 30, decoEmote);
+        mall.addUpgrade("buffet", "Buffet", 100, 50000, 6, decoEmote);
+        mall.addUpgrade("screen", "Flat Screen", 400, 2000000, 4, decoEmote);
         //ad
-        mall.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 35);
-        mall.addUpgrade("radio", "Radio Ad", 20, 650, 30);
-        mall.addUpgrade("email", "Email Campaign", 30, 1000, 30);
-        mall.addUpgrade("internet", "Internet Ad", 50, 2000, 35);
-        mall.addUpgrade("tv", "TV Commercial", 160, 5500, 15);
-        mall.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 3);
+        mall.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 35, adEmote);
+        mall.addUpgrade("radio", "Radio Ad", 20, 650, 30, adEmote);
+        mall.addUpgrade("email", "Email Campaign", 30, 1000, 30, adEmote);
+        mall.addUpgrade("internet", "Internet Ad", 50, 2000, 35, adEmote);
+        mall.addUpgrade("tv", "TV Commercial", 160, 5500, 15, adEmote);
+        mall.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 3, adEmote);
         //up
-        mall.addUpgrade("paint", "New Paint", 10, 250, 35);
-        mall.addUpgrade("furniture", "New Furniture", 20, 600, 30);
-        mall.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 30);
-        mall.addUpgrade("billboard", "Billboard", 35, 1000, 25);
-        mall.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        mall.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        mall.addUpgrade("paint", "New Paint", 10, 250, 35, upEmote);
+        mall.addUpgrade("furniture", "New Furniture", 20, 600, 30, upEmote);
+        mall.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 30, upEmote);
+        mall.addUpgrade("billboard", "Billboard", 35, 1000, 25, upEmote);
+        mall.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        mall.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //kiosk
-        mall.addUpgrade("taco", "Taco Shop", 50, 7500, 20, false, true);
-        mall.addUpgrade("repair", "Phone Repair", 100, 15000, 15, false, true);
-        mall.addUpgrade("froyo", "Froyo Shop", 250, 50000, 15, false, true);
-        mall.addUpgrade("photo", "Photo Booths", 400, 150000, 10, false, true);
-        mall.addUpgrade("merch", "TacoShack Merch", 2500, 5000000, 1, false, true);
+        mall.addUpgrade("taco", "Taco Shop", 50, 7500, 20, extraEmote, true);
+        mall.addUpgrade("repair", "Phone Repair", 100, 15000, 15, extraEmote, true);
+        mall.addUpgrade("froyo", "Froyo Shop", 250, 50000, 15, extraEmote, true);
+        mall.addUpgrade("photo", "Photo Booths", 400, 150000, 10, extraEmote, true);
+        mall.addUpgrade("merch", "TacoShack Merch", 2500, 5000000, 1, extraEmote, true);
 
         locations.add(mall);
 
         //ad
-        city.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 45);
-        city.addUpgrade("radio", "Radio Ad", 20, 650, 40);
-        city.addUpgrade("email", "Email Campaign", 30, 1000, 40);
-        city.addUpgrade("internet", "Internet Ad", 50, 2000, 45);
-        city.addUpgrade("tv", "TV Commercial", 160, 5500, 30);
-        city.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 5);
+        city.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 45, adEmote);
+        city.addUpgrade("radio", "Radio Ad", 20, 650, 40, adEmote);
+        city.addUpgrade("email", "Email Campaign", 30, 1000, 40, adEmote);
+        city.addUpgrade("internet", "Internet Ad", 50, 2000, 45, adEmote);
+        city.addUpgrade("tv", "TV Commercial", 160, 5500, 30, adEmote);
+        city.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 5, adEmote);
         //up
-        city.addUpgrade("paint", "New Paint", 10, 250, 45);
-        city.addUpgrade("furniture", "New Furniture", 20, 600, 40);
-        city.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 40);
-        city.addUpgrade("billboard", "Billboard", 35, 1000, 40);
-        city.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        city.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        city.addUpgrade("paint", "New Paint", 10, 250, 45, upEmote);
+        city.addUpgrade("furniture", "New Furniture", 20, 600, 40, upEmote);
+        city.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 40, upEmote);
+        city.addUpgrade("billboard", "Billboard", 35, 1000, 40, upEmote);
+        city.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        city.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        city.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 45, true);
-        city.addUpgrade("cook", "Cook", 20, 600, 45, true);
-        city.addUpgrade("advertiser", "Advertiser", 20, 700, 45, true);
-        city.addUpgrade("greeter", "Greeter", 25, 800, 45, true);
-        city.addUpgrade("sous", "Sous Chef", 40, 1200, 45, true);
-        city.addUpgrade("head", "Head Chef", 65, 2000, 40, true);
-        city.addUpgrade("executive", "Executive Chef", 150, 5000, 45, true);
+        city.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 45, hireEmote);
+        city.addUpgrade("cook", "Cook", 20, 600, 45, hireEmote);
+        city.addUpgrade("advertiser", "Advertiser", 20, 700, 45, hireEmote);
+        city.addUpgrade("greeter", "Greeter", 25, 800, 45, hireEmote);
+        city.addUpgrade("sous", "Sous Chef", 40, 1200, 45, hireEmote);
+        city.addUpgrade("head", "Head Chef", 65, 2000, 40, hireEmote);
+        city.addUpgrade("executive", "Executive Chef", 150, 5000, 45, hireEmote);
         //deco
-        city.addUpgrade("banner", "Banner", 5, 150, 50);
-        city.addUpgrade("sign", "Neon Sign", 10, 500, 50);
-        city.addUpgrade("glass", "Stained Glass", 30, 2500, 45);
-        city.addUpgrade("artwork", "Artwork", 150, 100000, 8);
-        city.addUpgrade("chandelier", "Chandelier", 1750, 5000000, 8);
+        city.addUpgrade("banner", "Banner", 5, 150, 50, decoEmote);
+        city.addUpgrade("sign", "Neon Sign", 10, 500, 50, decoEmote);
+        city.addUpgrade("glass", "Stained Glass", 30, 2500, 45, decoEmote);
+        city.addUpgrade("artwork", "Artwork", 150, 100000, 8, decoEmote);
+        city.addUpgrade("chandelier", "Chandelier", 1750, 5000000, 8, decoEmote);
         //cart
-        city.addUpgrade("buns", "Buns", 50, 7500, 30, false, true);
-        city.addUpgrade("condiments", "Condiments", 100, 10000, 25, false, true);
-        city.addUpgrade("beverages", "Beverages", 275, 50000, 20, false, true);
-        city.addUpgrade("coolers", "Coolers", 450, 250000, 15, false, true);
-        city.addUpgrade("grill", "Grill", 800, 1000000, 10, false, true);
+        city.addUpgrade("buns", "Buns", 50, 7500, 30, extraEmote, true);
+        city.addUpgrade("condiments", "Condiments", 100, 10000, 25, extraEmote, true);
+        city.addUpgrade("beverages", "Beverages", 275, 50000, 20, extraEmote, true);
+        city.addUpgrade("coolers", "Coolers", 450, 250000, 15, extraEmote, true);
+        city.addUpgrade("grill", "Grill", 800, 1000000, 10, extraEmote, true);
 
         locations.add(city);
 
 
         //ad
-        amusement.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 45);
-        amusement.addUpgrade("radio", "Radio Ad", 20, 650, 40);
-        amusement.addUpgrade("email", "Email Campaign", 30, 1000, 40);
-        amusement.addUpgrade("internet", "Internet Ad", 50, 2000, 45);
-        amusement.addUpgrade("tv", "TV Commercial", 160, 5500, 30);
-        amusement.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 5);
+        amusement.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 45, adEmote);
+        amusement.addUpgrade("radio", "Radio Ad", 20, 650, 40, adEmote);
+        amusement.addUpgrade("email", "Email Campaign", 30, 1000, 40, adEmote);
+        amusement.addUpgrade("internet", "Internet Ad", 50, 2000, 45, adEmote);
+        amusement.addUpgrade("tv", "TV Commercial", 160, 5500, 30, adEmote);
+        amusement.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 5, adEmote);
         //up
-        amusement.addUpgrade("paint", "New Paint", 10, 250, 45);
-        amusement.addUpgrade("furniture", "New Furniture", 20, 600, 40);
-        amusement.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 40);
-        amusement.addUpgrade("billboard", "Billboard", 35, 1000, 40);
-        amusement.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        amusement.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        amusement.addUpgrade("paint", "New Paint", 10, 250, 45, upEmote);
+        amusement.addUpgrade("furniture", "New Furniture", 20, 600, 40, upEmote);
+        amusement.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 40, upEmote);
+        amusement.addUpgrade("billboard", "Billboard", 35, 1000, 40, upEmote);
+        amusement.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        amusement.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        amusement.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 45, true);
-        amusement.addUpgrade("cook", "Cook", 20, 600, 45, true);
-        amusement.addUpgrade("advertiser", "Advertiser", 20, 700, 45, true);
-        amusement.addUpgrade("greeter", "Greeter", 25, 800, 45, true);
-        amusement.addUpgrade("sous", "Sous Chef", 40, 1200, 45, true);
-        amusement.addUpgrade("head", "Head Chef", 65, 2000, 40, true);
-        amusement.addUpgrade("executive", "Executive Chef", 150, 5000, 45, true);
+        amusement.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 45, hireEmote);
+        amusement.addUpgrade("cook", "Cook", 20, 600, 45, hireEmote);
+        amusement.addUpgrade("advertiser", "Advertiser", 20, 700, 45, hireEmote);
+        amusement.addUpgrade("greeter", "Greeter", 25, 800, 45, hireEmote);
+        amusement.addUpgrade("sous", "Sous Chef", 40, 1200, 45, hireEmote);
+        amusement.addUpgrade("head", "Head Chef", 65, 2000, 40, hireEmote);
+        amusement.addUpgrade("executive", "Executive Chef", 150, 5000, 45, hireEmote);
         //deco
-        amusement.addUpgrade("benches", "Benches", 5, 100, 50);
-        amusement.addUpgrade("speaker", "Speaker", 10, 250, 50);
-        amusement.addUpgrade("balloon", "Balloon Archway", 30, 1500, 45);
-        amusement.addUpgrade("fireworks", "Fireworks Display", 150, 20000, 8);
-        amusement.addUpgrade("plushies", "Taco Plushies", 500, 1500000, 5);
+        amusement.addUpgrade("benches", "Benches", 5, 100, 50, decoEmote);
+        amusement.addUpgrade("speaker", "Speaker", 10, 250, 50, decoEmote);
+        amusement.addUpgrade("balloon", "Balloon Archway", 30, 1500, 45, decoEmote);
+        amusement.addUpgrade("fireworks", "Fireworks Display", 150, 20000, 8, decoEmote);
+        amusement.addUpgrade("plushies", "Taco Plushies", 500, 1500000, 5, decoEmote);
         //Attractions
-        amusement.addUpgrade("toss", "Bottle Toss", 50, 5000, 20, false, true);
-        amusement.addUpgrade("arcade", "Arcade Games", 100, 8500, 15, false, true);
-        amusement.addUpgrade("carnival", "Carnival Games", 250, 25000, 10, false, true);
-        amusement.addUpgrade("carousel", "Carousel", 400, 150000, 5, false, true);
-        amusement.addUpgrade("coaster", "Roller Coaster", 2000, 750000, 10, false, true);
-        amusement.addUpgrade("ferris", "Ferris Wheel", 6000, 50000000, 1, false, true);
+        amusement.addUpgrade("toss", "Bottle Toss", 50, 5000, 20, extraEmote, true);
+        amusement.addUpgrade("arcade", "Arcade Games", 100, 8500, 15, extraEmote, true);
+        amusement.addUpgrade("carnival", "Carnival Games", 250, 25000, 10, extraEmote, true);
+        amusement.addUpgrade("carousel", "Carousel", 400, 150000, 5, extraEmote, true);
+        amusement.addUpgrade("coaster", "Roller Coaster", 2000, 750000, 10, extraEmote, true);
+        amusement.addUpgrade("ferris", "Ferris Wheel", 6000, 50000000, 1, extraEmote, true);
 
         locations.add(amusement);
 
 
         //ad
-        shack.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 35);
-        shack.addUpgrade("radio", "Radio Ad", 20, 650, 30);
-        shack.addUpgrade("email", "Email Campaign", 30, 1000, 30);
-        shack.addUpgrade("internet", "Internet Ad", 50, 2000, 35);
-        shack.addUpgrade("tv", "TV Commercial", 160, 5500, 15);
-        shack.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 3);
+        shack.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 35, adEmote);
+        shack.addUpgrade("radio", "Radio Ad", 20, 650, 30, adEmote);
+        shack.addUpgrade("email", "Email Campaign", 30, 1000, 30, adEmote);
+        shack.addUpgrade("internet", "Internet Ad", 50, 2000, 35, adEmote);
+        shack.addUpgrade("tv", "TV Commercial", 160, 5500, 15, adEmote);
+        shack.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 3, adEmote);
         //up
-        shack.addUpgrade("paint", "New Paint", 10, 250, 35);
-        shack.addUpgrade("furniture", "New Furniture", 20, 600, 30);
-        shack.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 30);
-        shack.addUpgrade("billboard", "Billboard", 35, 1000, 25);
-        shack.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        shack.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        shack.addUpgrade("paint", "New Paint", 10, 250, 35, upEmote);
+        shack.addUpgrade("furniture", "New Furniture", 20, 600, 30, upEmote);
+        shack.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 30, upEmote);
+        shack.addUpgrade("billboard", "Billboard", 35, 1000, 25, upEmote);
+        shack.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        shack.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        shack.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 35, true);
-        shack.addUpgrade("cook", "Cook", 20, 600, 35, true);
-        shack.addUpgrade("advertiser", "Advertiser", 20, 700, 35, true);
-        shack.addUpgrade("greeter", "Greeter", 25, 800, 35, true);
-        shack.addUpgrade("sous", "Sous Chef", 40, 1200, 35, true);
-        shack.addUpgrade("head", "Head Chef", 65, 2000, 30, true);
-        shack.addUpgrade("executive", "Executive Chef", 150, 5000, 35, true);
+        shack.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 35, hireEmote);
+        shack.addUpgrade("cook", "Cook", 20, 600, 35, hireEmote);
+        shack.addUpgrade("advertiser", "Advertiser", 20, 700, 35, hireEmote);
+        shack.addUpgrade("greeter", "Greeter", 25, 800, 35, hireEmote);
+        shack.addUpgrade("sous", "Sous Chef", 40, 1200, 35, hireEmote);
+        shack.addUpgrade("head", "Head Chef", 65, 2000, 30, hireEmote);
+        shack.addUpgrade("executive", "Executive Chef", 150, 5000, 35, hireEmote);
         //deco
-        shack.addUpgrade("flowers", "Flowers", 5, 100, 40);
-        shack.addUpgrade("ornaments", "Ornaments", 10, 200, 35);
-        shack.addUpgrade("lights", "Fancy Lights", 30, 1000, 30);
-        shack.addUpgrade("mural", "Mural", 100, 15000, 5);
-        shack.addUpgrade("statue", "Taco Statue", 500, 500000, 3);
+        shack.addUpgrade("flowers", "Flowers", 5, 100, 40, decoEmote);
+        shack.addUpgrade("ornaments", "Ornaments", 10, 200, 35, decoEmote);
+        shack.addUpgrade("lights", "Fancy Lights", 30, 1000, 30, decoEmote);
+        shack.addUpgrade("mural", "Mural", 100, 15000, 5, decoEmote);
+        shack.addUpgrade("statue", "Taco Statue", 500, 500000, 3, decoEmote);
         //truck
-        shack.addUpgrade("register", "Register", 50, 5000, 20, false, true);
-        shack.addUpgrade("assistant", "Assistant", 100, 10000, 15, false, true);
-        shack.addUpgrade("driver", "Truck Driver", 250, 25000, 10, false, true);
-        shack.addUpgrade("kitchen", "Kitchen", 400, 100000, 5, false, true);
-        shack.addUpgrade("engine", "Engine", 1000, 1000000, 3, false, true);
+        shack.addUpgrade("register", "Register", 50, 5000, 20, extraEmote, true);
+        shack.addUpgrade("assistant", "Assistant", 100, 10000, 15, extraEmote, true);
+        shack.addUpgrade("driver", "Truck Driver", 250, 25000, 10, extraEmote, true);
+        shack.addUpgrade("kitchen", "Kitchen", 400, 100000, 5, extraEmote, true);
+        shack.addUpgrade("engine", "Engine", 1000, 1000000, 3, extraEmote, true);
         locations.add(shack);
 
 
         //ad
-        beach.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 40);
-        beach.addUpgrade("radio", "Radio Ad", 20, 650, 35);
-        beach.addUpgrade("email", "Email Campaign", 30, 1000, 35);
-        beach.addUpgrade("internet", "Internet Ad", 50, 2000, 40);
-        beach.addUpgrade("tv", "TV Commercial", 160, 5500, 20);
-        beach.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 4);
+        beach.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 40, adEmote);
+        beach.addUpgrade("radio", "Radio Ad", 20, 650, 35, adEmote);
+        beach.addUpgrade("email", "Email Campaign", 30, 1000, 35, adEmote);
+        beach.addUpgrade("internet", "Internet Ad", 50, 2000, 40, adEmote);
+        beach.addUpgrade("tv", "TV Commercial", 160, 5500, 20, adEmote);
+        beach.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 4, adEmote);
         //up
-        beach.addUpgrade("paint", "New Paint", 10, 250, 40);
-        beach.addUpgrade("furniture", "New Furniture", 20, 600, 35);
-        beach.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 35);
-        beach.addUpgrade("billboard", "Billboard", 35, 1000, 30);
-        beach.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        beach.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        beach.addUpgrade("paint", "New Paint", 10, 250, 40, upEmote);
+        beach.addUpgrade("furniture", "New Furniture", 20, 600, 35, upEmote);
+        beach.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 35, upEmote);
+        beach.addUpgrade("billboard", "Billboard", 35, 1000, 30, upEmote);
+        beach.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        beach.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        beach.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 40, true);
-        beach.addUpgrade("cook", "Cook", 20, 600, 40, true);
-        beach.addUpgrade("advertiser", "Advertiser", 20, 700, 40, true);
-        beach.addUpgrade("greeter", "Greeter", 25, 800, 40, true);
-        beach.addUpgrade("sous", "Sous Chef", 40, 1200, 40, true);
-        beach.addUpgrade("head", "Head Chef", 65, 2000, 35, true);
-        beach.addUpgrade("executive", "Executive Chef", 150, 5000, 40, true);
+        beach.addUpgrade("apprentice", "Apprentice Chef", 10, 250, 40, hireEmote);
+        beach.addUpgrade("cook", "Cook", 20, 600, 40, hireEmote);
+        beach.addUpgrade("advertiser", "Advertiser", 20, 700, 40, hireEmote);
+        beach.addUpgrade("greeter", "Greeter", 25, 800, 40, hireEmote);
+        beach.addUpgrade("sous", "Sous Chef", 40, 1200, 40, hireEmote);
+        beach.addUpgrade("head", "Head Chef", 65, 2000, 35, hireEmote);
+        beach.addUpgrade("executive", "Executive Chef", 150, 5000, 40, hireEmote);
         //deco
-        beach.addUpgrade("shells", "Sea Shells", 5, 100, 40);
-        beach.addUpgrade("umbrella", "Umbrella", 10, 250, 40);
-        beach.addUpgrade("leis", "Leis", 30, 1500, 35);
-        beach.addUpgrade("tanks", "Fish Tanks", 125, 20000, 5);
-        beach.addUpgrade("fountain", "Taco Fountain", 500, 1500000, 3);
+        beach.addUpgrade("shells", "Sea Shells", 5, 100, 40, decoEmote);
+        beach.addUpgrade("umbrella", "Umbrella", 10, 250, 40, decoEmote);
+        beach.addUpgrade("leis", "Leis", 30, 1500, 35, decoEmote);
+        beach.addUpgrade("tanks", "Fish Tanks", 125, 20000, 5, decoEmote);
+        beach.addUpgrade("fountain", "Taco Fountain", 500, 1500000, 3, decoEmote);
         //stand
-        beach.addUpgrade("decals", "Decals", 50, 5000, 25, false, true);
-        beach.addUpgrade("wheels", "Wheels", 100, 8500, 15, false, true);
-        beach.addUpgrade("mixers", "Mixers", 250, 25000, 15, false, true);
-        beach.addUpgrade("server", "Server", 400, 150000, 5, false, true);
-        beach.addUpgrade("freezer", "Freezer", 750, 750000, 10, false, true);
+        beach.addUpgrade("decals", "Decals", 50, 5000, 25, extraEmote, true);
+        beach.addUpgrade("wheels", "Wheels", 100, 8500, 15, extraEmote, true);
+        beach.addUpgrade("mixers", "Mixers", 250, 25000, 15, extraEmote, true);
+        beach.addUpgrade("server", "Server", 400, 150000, 5, extraEmote, true);
+        beach.addUpgrade("freezer", "Freezer", 750, 750000, 10, extraEmote, true);
         locations.add(beach);
 
 
 
         //ad
-        stadium.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 40);
-        stadium.addUpgrade("radio", "Radio Ad", 20, 650, 35);
-        stadium.addUpgrade("email", "Email Campaign", 30, 1000, 35);
-        stadium.addUpgrade("internet", "Internet Ad", 50, 2000, 40);
-        stadium.addUpgrade("jumbotron", "Jumbotron", 160, 5500, 20);
-        stadium.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 4);
+        stadium.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 40, adEmote);
+        stadium.addUpgrade("radio", "Radio Ad", 20, 650, 35, adEmote);
+        stadium.addUpgrade("email", "Email Campaign", 30, 1000, 35, adEmote);
+        stadium.addUpgrade("internet", "Internet Ad", 50, 2000, 40, adEmote);
+        stadium.addUpgrade("jumbotron", "Jumbotron", 160, 5500, 20, adEmote);
+        stadium.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 4, adEmote);
         //up
-        stadium.addUpgrade("paint", "New Paint", 10, 250, 40);
-        stadium.addUpgrade("furniture", "New Furniture", 20, 600, 35);
-        stadium.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 35);
-        stadium.addUpgrade("billboard", "Billboard", 35, 1000, 30);
-        stadium.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        stadium.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        stadium.addUpgrade("paint", "New Paint", 10, 250, 40, upEmote);
+        stadium.addUpgrade("furniture", "New Furniture", 20, 600, 35, upEmote);
+        stadium.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 35, upEmote);
+        stadium.addUpgrade("billboard", "Billboard", 35, 1000, 30, upEmote);
+        stadium.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        stadium.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        stadium.addUpgrade("dishwasher", "Dishwasher", 10, 250, 40, true);
-        stadium.addUpgrade("cashier", "Cashier", 10, 250, 40, true);
-        stadium.addUpgrade("bartender", "Bartender", 35, 1000, 45, true);
-        stadium.addUpgrade("vendor", "Seat Vendor", 35, 1000, 45, true);
-        stadium.addUpgrade("frycook", "Fry Cook", 40, 1200, 40, true);
-        stadium.addUpgrade("linecook", "Line Cook", 65, 2000, 35, true);
-        stadium.addUpgrade("supervisor", "Supervisor", 150, 5000, 40, true);
+        stadium.addUpgrade("dishwasher", "Dishwasher", 10, 250, 40, hireEmote);
+        stadium.addUpgrade("cashier", "Cashier", 10, 250, 40, hireEmote);
+        stadium.addUpgrade("bartender", "Bartender", 35, 1000, 45, hireEmote);
+        stadium.addUpgrade("vendor", "Seat Vendor", 35, 1000, 45, hireEmote);
+        stadium.addUpgrade("frycook", "Fry Cook", 40, 1200, 40, hireEmote);
+        stadium.addUpgrade("linecook", "Line Cook", 65, 2000, 35, hireEmote);
+        stadium.addUpgrade("supervisor", "Supervisor", 150, 5000, 40, hireEmote);
         //deco
-        stadium.addUpgrade("garlands", "Turf Garlands", 5, 100, 45);
-        stadium.addUpgrade("flags", "Pennant Flags", 15, 500, 45);
-        stadium.addUpgrade("ledsign", "LED Sign", 45, 2000, 40);
-        stadium.addUpgrade("logo", "Logo", 125, 20000, 10);
-        stadium.addUpgrade("livestream", "Livestream TVs", 500, 1000000, 4);
+        stadium.addUpgrade("garlands", "Turf Garlands", 5, 100, 45, decoEmote);
+        stadium.addUpgrade("flags", "Pennant Flags", 15, 500, 45, decoEmote);
+        stadium.addUpgrade("ledsign", "LED Sign", 45, 2000, 40, decoEmote);
+        stadium.addUpgrade("logo", "Logo", 125, 20000, 10, decoEmote);
+        stadium.addUpgrade("livestream", "Livestream TVs", 500, 1000000, 4, decoEmote);
         //stand
-        stadium.addUpgrade("giftbags", "Gift Bags", 50, 8000, 25, false, true);
-        stadium.addUpgrade("minibar", "Minibar", 120, 12500, 20, false, true);
-        stadium.addUpgrade("catering", "Catering Service", 250, 40000, 20, false, true);
-        stadium.addUpgrade("lounge", "Lounge Area", 380, 125000, 15, false, true);
-        stadium.addUpgrade("fieldaccess", "Field Access", 2000, 2000000, 5, false, true);
+        stadium.addUpgrade("giftbags", "Gift Bags", 50, 8000, 25, extraEmote, true);
+        stadium.addUpgrade("minibar", "Minibar", 120, 12500, 20, extraEmote, true);
+        stadium.addUpgrade("catering", "Catering Service", 250, 40000, 20, extraEmote, true);
+        stadium.addUpgrade("lounge", "Lounge Area", 380, 125000, 15, extraEmote, true);
+        stadium.addUpgrade("fieldaccess", "Field Access", 2000, 2000000, 5, extraEmote, true);
         locations.add(stadium);
 
 
@@ -289,135 +295,166 @@ public class BuyUpgrade extends Action implements EmbedAction {
 
 
         //ad
-        cantina.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 50);
-        cantina.addUpgrade("radio", "Radio Ad", 20, 650, 45);
-        cantina.addUpgrade("email", "Email Campaign", 30, 1000, 45);
-        cantina.addUpgrade("internet", "Internet Ad", 50, 2000, 50);
-        cantina.addUpgrade("tv", "TV Commercial", 160, 5500, 35);
-        cantina.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 6);
+        cantina.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 50, adEmote);
+        cantina.addUpgrade("radio", "Radio Ad", 20, 650, 45, adEmote);
+        cantina.addUpgrade("email", "Email Campaign", 30, 1000, 45, adEmote);
+        cantina.addUpgrade("internet", "Internet Ad", 50, 2000, 50, adEmote);
+        cantina.addUpgrade("tv", "TV Commercial", 160, 5500, 35, adEmote);
+        cantina.addUpgrade("blimp", "Advertising Blimp", 200, 250000, 6, adEmote);
         //up
-        cantina.addUpgrade("paint", "New Paint", 10, 250, 50);
-        cantina.addUpgrade("furniture", "New Furniture", 20, 600, 45);
-        cantina.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 45);
-        cantina.addUpgrade("billboard", "Billboard", 35, 1000, 45);
-        cantina.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        cantina.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        cantina.addUpgrade("paint", "New Paint", 10, 250, 50, upEmote);
+        cantina.addUpgrade("furniture", "New Furniture", 20, 600, 45, upEmote);
+        cantina.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 45, upEmote);
+        cantina.addUpgrade("billboard", "Billboard", 35, 1000, 45, upEmote);
+        cantina.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        cantina.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        cantina.addUpgrade("dishwasher", "Dishwasher", 10, 250, 50, true);
-        cantina.addUpgrade("cashier", "Cashier", 10, 250, 50, true);
-        cantina.addUpgrade("server", "Server", 20, 600, 50, true);
-        cantina.addUpgrade("bartender", "Bartender", 35, 1000, 55, true);
-        cantina.addUpgrade("sous", "Sous Chef", 40, 1200, 50, true);
-        cantina.addUpgrade("head", "Head Chef", 65, 2000, 45, true);
-        cantina.addUpgrade("manager", "Store Manager", 150, 5000, 50, true);
+        cantina.addUpgrade("dishwasher", "Dishwasher", 10, 250, 50, hireEmote);
+        cantina.addUpgrade("cashier", "Cashier", 10, 250, 50, hireEmote);
+        cantina.addUpgrade("server", "Server", 20, 600, 50, hireEmote);
+        cantina.addUpgrade("bartender", "Bartender", 35, 1000, 55, hireEmote);
+        cantina.addUpgrade("sous", "Sous Chef", 40, 1200, 50, hireEmote);
+        cantina.addUpgrade("head", "Head Chef", 65, 2000, 45, hireEmote);
+        cantina.addUpgrade("manager", "Store Manager", 150, 5000, 50, hireEmote);
         //deco
-        cantina.addUpgrade("barstools", "Barstools", 5, 175, 70);
-        cantina.addUpgrade("skulls", "Sugar Skulls", 15, 650, 55);
-        cantina.addUpgrade("coasters", "Coasters", 30, 2750, 50);
-        cantina.addUpgrade("tiles", "Mosaic Tiles", 80, 50000, 30);
-        cantina.addUpgrade("mirrors", "Vintage Mirrors", 850, 1000000, 18);
+        cantina.addUpgrade("barstools", "Barstools", 5, 175, 70, decoEmote);
+        cantina.addUpgrade("skulls", "Sugar Skulls", 15, 650, 55, decoEmote);
+        cantina.addUpgrade("coasters", "Coasters", 30, 2750, 50, decoEmote);
+        cantina.addUpgrade("tiles", "Mosaic Tiles", 80, 50000, 30, decoEmote);
+        cantina.addUpgrade("mirrors", "Vintage Mirrors", 850, 1000000, 18, decoEmote);
         //stage
-        cantina.addUpgrade("discolights", "Disco Lights", 50, 8000, 30, false, true);
-        cantina.addUpgrade("sound", "Sound System", 110, 12500, 25, false, true);
-        cantina.addUpgrade("spotlight", "Spotlight", 260, 40000, 20, false, true);
-        cantina.addUpgrade("microphones", "Microphones", 420, 200000, 15, false, true);
-        cantina.addUpgrade("lyrics", "Lyrics", 750, 800000, 10, false, true);
-        cantina.addUpgrade("pyrotechnics", "Pyrotechnics", 1500, 10000000, 1, false, true);
+        cantina.addUpgrade("discolights", "Disco Lights", 50, 8000, 30, extraEmote, true);
+        cantina.addUpgrade("sound", "Sound System", 110, 12500, 25, extraEmote, true);
+        cantina.addUpgrade("spotlight", "Spotlight", 260, 40000, 20, extraEmote, true);
+        cantina.addUpgrade("microphones", "Microphones", 420, 200000, 15, extraEmote, true);
+        cantina.addUpgrade("lyrics", "Lyrics", 750, 800000, 10, extraEmote, true);
+        cantina.addUpgrade("pyrotechnics", "Pyrotechnics", 1500, 10000000, 1, extraEmote, true);
 
         locations.add(cantina);
 
 
         //ad
-        resort.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 50);
-        resort.addUpgrade("radio", "Radio Ad", 20, 650, 45);
-        resort.addUpgrade("email", "Email Campaign", 30, 1000, 45);
-        resort.addUpgrade("internet", "Internet Ad", 50, 2000, 50);
-        resort.addUpgrade("tv", "TV Commercial", 160, 5500, 35);
-        resort.addUpgrade("signage", "Trail Signage", 250, 40000, 20);
+        resort.addUpgrade("newspaper", "Newspaper Ad", 10, 350, 50, adEmote);
+        resort.addUpgrade("radio", "Radio Ad", 20, 650, 45, adEmote);
+        resort.addUpgrade("email", "Email Campaign", 30, 1000, 45, adEmote);
+        resort.addUpgrade("internet", "Internet Ad", 50, 2000, 50, adEmote);
+        resort.addUpgrade("tv", "TV Commercial", 160, 5500, 35, adEmote);
+        resort.addUpgrade("signage", "Trail Signage", 250, 40000, 20, adEmote);
         //up
-        resort.addUpgrade("paint", "New Paint", 10, 250, 50);
-        resort.addUpgrade("furniture", "New Furniture", 20, 600, 45);
-        resort.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 45);
-        resort.addUpgrade("heating", "Heating", 35, 1000, 45);
-        resort.addUpgrade("appliances", "Better Appliances", 90, 1200, 30);
-        resort.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35);
+        resort.addUpgrade("paint", "New Paint", 10, 250, 50, upEmote);
+        resort.addUpgrade("furniture", "New Furniture", 20, 600, 45, upEmote);
+        resort.addUpgrade("bathrooms", "Nicer Bathrooms", 25, 800, 45, upEmote);
+        resort.addUpgrade("heating", "Heating", 35, 1000, 45, upEmote);
+        resort.addUpgrade("appliances", "Better Appliances", 90, 1200, 30, upEmote);
+        resort.addUpgrade("tipjar", "Cooler Tip Jar", 40, 500, 35, upEmote);
         //hire
-        resort.addUpgrade("seasonal", "Seasonal Worker", 10, 250, 55, true);
-        resort.addUpgrade("barista", "Barista", 10, 250, 55, true);
-        resort.addUpgrade("bartender", "Resort Bartender", 20, 600, 60, true);
-        resort.addUpgrade("guide", "Trail Guide", 35, 1000, 60, true);
-        resort.addUpgrade("instructor", "Ski Instructor", 40, 1200, 55, true);
-        resort.addUpgrade("lead", "Kitchen Lead", 65, 2000, 50, true);
-        resort.addUpgrade("manager", "Resort Manager", 150, 5000, 55, true);
+        resort.addUpgrade("seasonal", "Seasonal Worker", 10, 250, 55, hireEmote);
+        resort.addUpgrade("barista", "Barista", 10, 250, 55, hireEmote);
+        resort.addUpgrade("bartender", "Resort Bartender", 20, 600, 60, hireEmote);
+        resort.addUpgrade("guide", "Trail Guide", 35, 1000, 60, hireEmote);
+        resort.addUpgrade("instructor", "Ski Instructor", 40, 1200, 55, hireEmote);
+        resort.addUpgrade("lead", "Kitchen Lead", 65, 2000, 50, hireEmote);
+        resort.addUpgrade("manager", "Resort Manager", 150, 5000, 55, hireEmote);
         //deco
-        resort.addUpgrade("mats", "Snow Mats", 5, 200, 70);
-        resort.addUpgrade("walls", "Brick Walls", 15, 550, 60);
-        resort.addUpgrade("billiards", "Billiards", 55, 2800, 55);
-        resort.addUpgrade("patio", "Covered Patio", 200, 60000, 35);
-        resort.addUpgrade("fireplace", "Fireplace", 750, 2000000, 15);
+        resort.addUpgrade("mats", "Snow Mats", 5, 200, 70, decoEmote);
+        resort.addUpgrade("walls", "Brick Walls", 15, 550, 60, decoEmote);
+        resort.addUpgrade("billiards", "Billiards", 55, 2800, 55, decoEmote);
+        resort.addUpgrade("patio", "Covered Patio", 200, 60000, 35, decoEmote);
+        resort.addUpgrade("fireplace", "Fireplace", 750, 2000000, 15, decoEmote);
         //lodge
-        resort.addUpgrade("rack", "Ski Rack", 50, 10000, 30, false, true);
-        resort.addUpgrade("antlers", "Deer Antlers", 120, 15000, 25, false, true);
-        resort.addUpgrade("heaters", "Outdoor Heaters", 300, 60000, 20, false, true);
-        resort.addUpgrade("pickup", "Pickup Window", 500, 300000, 15, false, true);
-        resort.addUpgrade("lift", "Ski Lift", 1500, 12000000, 5, false, true);
+        resort.addUpgrade("rack", "Ski Rack", 50, 10000, 30, extraEmote, true);
+        resort.addUpgrade("antlers", "Deer Antlers", 120, 15000, 25, extraEmote, true);
+        resort.addUpgrade("heaters", "Outdoor Heaters", 300, 60000, 20, extraEmote, true);
+        resort.addUpgrade("pickup", "Pickup Window", 500, 300000, 15, extraEmote, true);
+        resort.addUpgrade("lift", "Ski Lift", 1500, 12000000, 5, extraEmote, true);
 
         locations.add(resort);
 
 
+//        //ad
+//        popup.addUpgrade("radio", "Radio Jingle", 12, 700, 50);
+//        popup.addUpgrade("poster", "Festival Poster", 24, 1800, 50);
+//        popup.addUpgrade("plane", "Banner Plane", 45, 5200, 50);
+//        popup.addUpgrade("paper", "Local Paper", 78, 14000, 50);
+//        popup.addUpgrade("pa", "PA Announcement", 130, 38000, 50);
+//        popup.addUpgrade("blimp", "Blimp", 220, 100000, 50);
+//        //up
+//        popup.addUpgrade("merch", "Merch Booth", 18, 900, 50);
+//        popup.addUpgrade("benches", "Picnic Benches", 32, 2200, 50);
+//        popup.addUpgrade("tent", "Shade Tent", 60, 6500, 50);
+//        popup.addUpgrade("lighting", "Stage Lighting Rig", 105, 18000, 50);
+//        popup.addUpgrade("grill", "Festival Grill", 150, 400, 50);
+//        popup.addUpgrade("tipjar", "Festival Tip Jar", 120, 500, 50);
+//        //hire
+//        popup.addUpgrade("stagehand", "Stagehand", 12, 500, 50, hireEmote);
+//        popup.addUpgrade("cook", "Grill Cook", 20, 1100, 50, hireEmote);
+//        popup.addUpgrade("technician", "Sound Technician", 36, 2800, 50, hireEmote);
+//        popup.addUpgrade("stage", "Stage Manager", 64, 7500, 50, hireEmote);
+//        popup.addUpgrade("vendor", "Merch Vendor", 105, 19000, 50, hireEmote);
+//        popup.addUpgrade("coordinator", "Festival Coordinator", 165, 48000, 50, hireEmote);
+//        popup.addUpgrade("director", "Festival Director", 260, 120000, 50, hireEmote);
+//        //deco
+//        popup.addUpgrade("bunting", "Flag Bunting", 10, 800, 50);
+//        popup.addUpgrade("banners", "Stage Banners", 25, 2400, 50);
+//        popup.addUpgrade("neon", "Neon Signage", 48, 7000, 50);
+//        popup.addUpgrade("firedancer", "Fire Dancer Show", 90, 22000, 50);
+//        popup.addUpgrade("fireworks", "Main Stage Fireworks", 165, 65000, 50);
+
+
+
         //ad
-        popup.addUpgrade("radio", "Radio Jingle", 12, 700, 50);
-        popup.addUpgrade("poster", "Festival Poster", 24, 1800, 50);
-        popup.addUpgrade("plane", "Banner Plane", 45, 5200, 50);
-        popup.addUpgrade("paper", "Local Paper", 78, 14000, 50);
-        popup.addUpgrade("pa", "PA Announcement", 130, 38000, 50);
-        popup.addUpgrade("blimp", "Blimp", 220, 100000, 50);
+        popup.addUpgrade("radio", "Radio Jingle", 12, 700, 50, adEmote);
+        popup.addUpgrade("handouts", "Flyer Handouts", 24, 1800, 50, adEmote);
+        popup.addUpgrade("plane", "Banner Plane", 45, 5200, 50, adEmote);
+        popup.addUpgrade("paper", "Local Paper", 78, 14000, 50, adEmote);
+        popup.addUpgrade("pa", "PA Announcement", 130, 38000, 50, adEmote);
+        popup.addUpgrade("blimp", "Haunted Blimp", 220, 100000, 50, adEmote);
         //up
-        popup.addUpgrade("merch", "Merch Booth", 18, 900, 50);
-        popup.addUpgrade("benches", "Picnic Benches", 32, 2200, 50);
-        popup.addUpgrade("tent", "Shade Tent", 60, 6500, 50);
-        popup.addUpgrade("lighting", "Stage Lighting Rig", 105, 18000, 50);
-        popup.addUpgrade("grill", "Festival Grill", 150, 400, 50);
-        popup.addUpgrade("tipjar", "Festival Tip Jar", 120, 500, 50);
+        popup.addUpgrade("pumpkin", "Pumpkin Carving Station", 18, 900, 50, upEmote);
+        popup.addUpgrade("hayBale", "Hay Bale Seating", 32, 2200, 50, upEmote);
+        popup.addUpgrade("tent", "Haunted Tent Canopy", 60, 6500, 50, upEmote);
+        popup.addUpgrade("lantern", "Lantern Glow", 105, 18000, 50, upEmote);
+        popup.addUpgrade("concession", "Concession Machine", 150, 400, 50, upEmote);
+        popup.addUpgrade("Trick-or-Treat", "Trick-or-Treat Bucket", 120, 500, 50, upEmote);
         //hire
-        popup.addUpgrade("stagehand", "Stagehand", 12, 500, 50, true);
-        popup.addUpgrade("cook", "Grill Cook", 20, 1100, 50, true);
-        popup.addUpgrade("technician", "Sound Technician", 36, 2800, 50, true);
-        popup.addUpgrade("stage", "Stage Manager", 64, 7500, 50, true);
-        popup.addUpgrade("vendor", "Merch Vendor", 105, 19000, 50, true);
-        popup.addUpgrade("coordinator", "Festival Coordinator", 165, 48000, 50, true);
-        popup.addUpgrade("director", "Festival Director", 260, 120000, 50, true);
+        popup.addUpgrade("greeter", "Costume Greeter", 12, 500, 50, hireEmote);
+        popup.addUpgrade("chef", "Candy Apple Chef", 20, 1100, 50, hireEmote);
+        popup.addUpgrade("painter", "Face Painter", 36, 2800, 50, hireEmote);
+        popup.addUpgrade("guide", "Haunted House Guide", 64, 7500, 50, hireEmote);
+        popup.addUpgrade("vendor", "Ticket Vendor", 105, 19000, 50, hireEmote);
+        popup.addUpgrade("coordinator", "Carnival Coordinator", 165, 48000, 50, hireEmote);
+        popup.addUpgrade("director", "Carnival Director", 260, 120000, 50, hireEmote);
         //deco
-        popup.addUpgrade("bunting", "Flag Bunting", 10, 800, 50);
-        popup.addUpgrade("banners", "Stage Banners", 25, 2400, 50);
-        popup.addUpgrade("neon", "Neon Signage", 48, 7000, 50);
-        popup.addUpgrade("firedancer", "Fire Dancer Show", 90, 22000, 50);
-        popup.addUpgrade("fireworks", "Main Stage Fireworks", 165, 65000, 50);
+        popup.addUpgrade("jack-o", "Jack-o'-Lanterns", 10, 800, 50, decoEmote);
+        popup.addUpgrade("cobwebs", "Spooky Cobwebs", 25, 2400, 50, decoEmote);
+        popup.addUpgrade("string", "String Lanterns", 48, 7000, 50, decoEmote);
+        popup.addUpgrade("skeleton", "Skeleton Display", 90, 22000, 50, decoEmote);
+        popup.addUpgrade("fireworks", "Haunted Fireworks", 165, 65000, 50, decoEmote);
 
         locations.add(popup);
 
         //Upgrades
-        hq.addUpgrade("Customer Service Department", "Customer Service Department", 180, 750000, 20);
-        hq.addUpgrade("Food Services Department", "Food Services Department", 180, 750000, 20);
-        hq.addUpgrade("Overtime Management", "Overtime Management", 750, 3000000, 5);
-        hq.addUpgrade("Lunch Rush Initiative", "Lunch Rush Initiative", 250, 2500000, 6);
-        hq.addUpgrade("Task Booster", "Task Booster", 150, 10000000, 4);
+        hq.addUpgrade("Customer Service Department", "Customer Service Department", 180, 750000, 20, extraEmote);
+        hq.addUpgrade("Food Services Department", "Food Services Department", 180, 750000, 20, extraEmote);
+        hq.addUpgrade("Overtime Management", "Overtime Management", 750, 3000000, 5, extraEmote);
+        hq.addUpgrade("Lunch Rush Initiative", "Lunch Rush Initiative", 250, 2500000, 6, extraEmote);
+        hq.addUpgrade("Task Booster", "Task Booster", 150, 10000000, 4, extraEmote);
 
         //Employees
-        hq.addUpgrade("Secretary", "Secretary", 100, 1000000, 20, true);
-        hq.addUpgrade("Treasurer", "Treasurer", 200, 1750000, 20, true);
-        hq.addUpgrade("Chief Financial Officer", "Chief Financial Officer", 300, 2500000, 10, true);
-        hq.addUpgrade("Chief Executive Officer", "Chief Executive Officer", 500, 5000000, 10, true);
+        hq.addUpgrade("Secretary", "Secretary", 100, 1000000, 20, hireEmote);
+        hq.addUpgrade("Treasurer", "Treasurer", 200, 1750000, 20, hireEmote);
+        hq.addUpgrade("Chief Financial Officer", "Chief Financial Officer", 300, 2500000, 10, hireEmote);
+        hq.addUpgrade("Chief Executive Officer", "Chief Executive Officer", 500, 5000000, 10, hireEmote);
         locations.add(hq);
 
-        event.addUpgrade("Worker Efficiency", "Worker Efficiency", 700, 1000, 40);
-        event.addUpgrade("Customer Service Training", "Customer Service Training", 10, 1500, 25);
-        event.addUpgrade("Fancier Decor", "Fancier Decor", 20, 2000, 25);
-        event.addUpgrade("Newspaper Ads", "Newspaper Ads", 30, 2500, 30);
-        event.addUpgrade("Better Sign", "Better Sign", 50, 3000, 30);
-        event.addUpgrade("Radio Ads", "Radio Ads", 75, 3500, 40);
-        event.addUpgrade("Email Campaign", "Email Campaign", 100, 4000, 40);
-        event.addUpgrade("Flashy Lights", "Flashy Lights", 250, 5000, 30);
+        event.addUpgrade("Worker Efficiency", "Worker Efficiency", 700, 1000, 40, extraEmote);
+        event.addUpgrade("Customer Service Training", "Customer Service Training", 10, 1500, 25, extraEmote);
+        event.addUpgrade("Fancier Decor", "Fancier Decor", 20, 2000, 25, extraEmote);
+        event.addUpgrade("Newspaper Ads", "Newspaper Ads", 30, 2500, 30, extraEmote);
+        event.addUpgrade("Better Sign", "Better Sign", 50, 3000, 30, extraEmote);
+        event.addUpgrade("Radio Ads", "Radio Ads", 75, 3500, 40, extraEmote);
+        event.addUpgrade("Email Campaign", "Email Campaign", 100, 4000, 40, extraEmote);
+        event.addUpgrade("Flashy Lights", "Flashy Lights", 250, 5000, 30, extraEmote);
         locations.add(event);
 
 
@@ -529,25 +566,34 @@ public class BuyUpgrade extends Action implements EmbedAction {
                             message.getChannel().block().createMessage(embed.build()).block();
                             return Mono.empty();
                         }
+                        boolean milestone =  message.getContent().toLowerCase().contains("milestone");
+                        boolean cheapSort = message.getContent().toLowerCase().contains("cheap");
+                        boolean groupSort = message.getContent().toLowerCase().contains("grouped") || message.getContent().toLowerCase().endsWith("g") ;
 
                         List<UserUpgrades> total = new ArrayList<>();
+                        AtomicInteger locationMax = new AtomicInteger();
                         list.forEach(userUpgrades -> {
                             Upgrade up = location.getUpgrades().get(userUpgrades.getUpgrade());
                             int max = up.getMax();
+                            locationMax.addAndGet(max);
+
                             int current = userUpgrades.getProgress();
+                            if (milestone) {
+                                //fake starting at 0
+                                current = 0;
+                            }
                             for (int i = current; i < max; i++) {
                                 UserUpgrades newUp = new UserUpgrades(userUpgrades.getName(), userUpgrades.getLocation(), userUpgrades.getUpgrade(), i + 1);
                                 newUp.setCurrentCost(location.getCost(userUpgrades.getUpgrade(), i + 1));
                                 newUp.setValue(newUp.getCurrentCost() / up.getBoost());
                                 newUp.setBoost(up.getBoost());
-                                newUp.setEmote(up.isHire());
+                                newUp.setEmote(up.getEmote());
                                 total.add(newUp);
                             }
 
                         });
 
-                        boolean cheapSort = message.getContent().toLowerCase().contains("cheap");
-                        boolean groupSort = message.getContent().toLowerCase().contains("grouped") || message.getContent().toLowerCase().endsWith("g") ;
+
                         String[] split = message.getContent().split(" ");
                         int startPage = -1;
                         int endPage = -1;
@@ -567,6 +613,14 @@ public class BuyUpgrade extends Action implements EmbedAction {
                             int temp = endPage;
                             endPage = startPage;
                             startPage = temp;
+                        }
+                        if (milestone) {
+                            cheapSort = true;
+                            groupSort = true;
+                            startPage = 1;
+                            endPage = locationMax.get() * endPage / 100;
+                            // need to work out the total
+                            // convert endPage from % into pageNo
                         }
                         String title = "";
 
@@ -626,11 +680,11 @@ public class BuyUpgrade extends Action implements EmbedAction {
                                         sb.append("-");
                                     }
                                     Boolean fakeBoost = false;
-                                    if (upgrade.getUpgrade().equals("tipjar")) {
+                                    if (upgrade.getUpgrade().equals("tipjar") || (upgrade.getUpgrade().equals("Trick-or-Treat")  && location.getName().equals(LocationEnum.popup))) {
                                         boost = " more tips";
                                         fakeBoost = true;
                                     }
-                                    if (upgrade.getUpgrade().equals("appliances") || (upgrade.getUpgrade().equals("grill")  && location.getName().equals(LocationEnum.popup))) {
+                                    if (upgrade.getUpgrade().equals("appliances") || (upgrade.getUpgrade().equals("concession")  && location.getName().equals(LocationEnum.popup))) {
                                         boost = " more work";
                                         fakeBoost = true;
                                     }
@@ -844,7 +898,7 @@ public class BuyUpgrade extends Action implements EmbedAction {
                                 newUp.setCurrentCost(location.getCost(userUpgrades.getUpgrade(), i + 1));
                                 newUp.setValue(newUp.getCurrentCost() / up.getBoost());
                                 newUp.setBoost(up.getBoost());
-                                newUp.setEmote(up.isHire());
+                                newUp.setEmote(up.getEmote());
                                 total.add(newUp);
                             }
                         });
@@ -860,8 +914,9 @@ public class BuyUpgrade extends Action implements EmbedAction {
                                 totalCost.addAndGet(location.getCost(upgrade.getName(), i + 1));
                                 int boost = upgrade.getBoost();
                                 if (upgrade.getName().equals("appliances") ||
-                                        (upgrade.getName().equals("grill") && location.getName().equals(LocationEnum.popup)) ||
+                                        (upgrade.getName().equals("concession") && location.getName().equals(LocationEnum.popup)) ||
                                     upgrade.getName().equals("tipjar") ||
+                                        (upgrade.getName().equals("Trick-or-Treat") && location.getName().equals(LocationEnum.popup)) ||
                                     upgrade.getName().equals("Customer Service Department") ||
                                     upgrade.getName().equals("Food Services Department") ||
                                     upgrade.getName().equals("Overtime Management") ||
@@ -1015,7 +1070,13 @@ public class BuyUpgrade extends Action implements EmbedAction {
                         if (upgrade != null) {
                             UserUpgrades userUpgrades = UpgradeUtils.loadUserUpgrade(id, location.getName().getName(), upgrade.getName());
                             if (userUpgrades != null) {
-                                upgrade.setPosition(userUpgrades.getProgress() + 1);
+                                //{✅ You have purchased: **Jack-o'-Lanterns × 10** for **$1,124,000**}
+                                if (desc.contains(" × ")) {
+                                    int bought = Integer.parseInt(desc.split(" × ")[1].split("\\*\\*")[0]);
+                                    upgrade.setPosition(userUpgrades.getProgress() + bought);
+                                } else {
+                                    upgrade.setPosition(userUpgrades.getProgress() + 1);
+                                }
                                 UpgradeUtils.addUserUpgrades(new UserUpgrades(id, location.getName().getName(), upgrade.getName(), upgrade.getPosition()));
 
 
@@ -1083,6 +1144,9 @@ public class BuyUpgrade extends Action implements EmbedAction {
             name = "amusement";
         }
         if (name.contains("Music Festival") || footer.contains("Music Festival Shack")) {
+            name = "popup";
+        }
+        if (name.contains("Halloween Carnival") || footer.contains("Halloween Carnival Shack")) {
             name = "popup";
         }
         if (name.contains("Team")) {

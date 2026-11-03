@@ -24,7 +24,7 @@ public enum LocationEnum {
     cantina("cantina", 7, "\uD83C\uDF35"),
     resort("resort", 8, "\uD83C\uDFD4\uFE0F"),
     hq("hq", 0, "\uD83C\uDFDB"),
-    popup("popup", 9, "\uD83C\uDFB8"),
+    popup("popup", 9, "🎃"),
     event("event", 0, "\uD83C\uDF9F"),
     franchise("franchise", 0, "\uD83C\uDFE2");
 
