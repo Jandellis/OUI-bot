@@ -111,6 +111,11 @@ public class CreateProfile extends Action implements EmbedAction {
                                     .replace(" \uD83C\uDFDB", "");
                             Status status = Status.getStatus(embed.footer().get().text());
                             if (id == null) {
+
+                                if (embed.author().get().iconUrl().get().contains("https://cdn.discordapp.com/embed/avatars")){
+                                    return Mono.empty();
+                                }
+
                                 id = embed.thumbnail().get().url().get().replace("https://cdn.discordapp.com/avatars/", "").split("/")[0];
                                 logger.info("thumbnail id is " + embed.thumbnail().get().url().get());
                             }
@@ -199,6 +204,9 @@ public class CreateProfile extends Action implements EmbedAction {
                         embed.author().get().name().toOptional().isPresent() &&
                         embed.author().get().name().get().toLowerCase().contains("balances") ) {
                     if (embed.author().get().iconUrl().toOptional().isPresent()) {
+                        if (embed.author().get().iconUrl().get().contains("https://cdn.discordapp.com/embed/avatars")){
+                            return Mono.empty();
+                        }
                         String id = embed.author().get().iconUrl().get().replace("https://cdn.discordapp.com/avatars/", "").split("/")[0];
                         for (EmbedFieldData fieldData : embed.fields().get()) {
 //                            for (LocationEnum value : LocationEnum.values()) {

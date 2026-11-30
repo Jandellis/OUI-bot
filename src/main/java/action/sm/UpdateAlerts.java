@@ -100,9 +100,14 @@ public class UpdateAlerts extends Action implements EmbedAction {
 
                     if (authorData.name().get().startsWith("Your Sauces")) {
                         String id = null;
+
                         if (authorData.iconUrl().isAbsent()) {
                             //message.getChannel().block().createMessage("Sorry unable to update your sauces. If you add an avatar i will be able to update them").block();
                         } else {
+
+                            if (embed.author().get().iconUrl().get().contains("https://cdn.discordapp.com/embed/avatars")){
+                                return Mono.empty();
+                            }
                             id = authorData.iconUrl().get().replace("https://cdn.discordapp.com/avatars/", "").split("/")[0];
                         }
 
@@ -201,6 +206,10 @@ public class UpdateAlerts extends Action implements EmbedAction {
                             if (authorData.iconUrl().isAbsent()) {
                                 //message.getChannel().block().createMessage("Sorry unable to update your sauces. If you add an avatar i will be able to update them").block();
                             } else {
+
+                                if (embed.author().get().iconUrl().get().contains("https://cdn.discordapp.com/embed/avatars")){
+                                    return Mono.empty();
+                                }
                                 id = authorData.iconUrl().get().replace("https://cdn.discordapp.com/avatars/", "").split("/")[0];
                             }
 
@@ -242,6 +251,10 @@ public class UpdateAlerts extends Action implements EmbedAction {
                             if (authorData.iconUrl().isAbsent()) {
                                 //message.getChannel().block().createMessage("Sorry unable to update your sauces. If you add an avatar i will be able to update them").block();
                             } else {
+
+                                if (embed.author().get().iconUrl().get().contains("embed.author().get().iconUrl().get()")){
+                                    return Mono.empty();
+                                }
                                 id = authorData.iconUrl().get().replace("https://cdn.discordapp.com/avatars/", "").split("/")[0];
                             }
 

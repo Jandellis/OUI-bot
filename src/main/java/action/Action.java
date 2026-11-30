@@ -12,6 +12,7 @@ import com.sun.management.HotSpotDiagnosticMXBean;
 import discord4j.common.util.Snowflake;
 import discord4j.core.DiscordClient;
 import discord4j.core.GatewayDiscordClient;
+import discord4j.core.event.domain.guild.MemberJoinEvent;
 import discord4j.core.event.domain.message.MessageCreateEvent;
 import discord4j.core.event.domain.message.MessageUpdateEvent;
 import discord4j.core.event.domain.message.ReactionAddEvent;
@@ -75,6 +76,13 @@ public abstract class Action {
         return gateway.on(ReactionAddEvent.class, reactionAddEvent -> doReactionEvent(reactionAddEvent)).then();
     }
 
+    public Mono<Void> memberJoin(GatewayDiscordClient gateway, DiscordClient client) {
+        this.client = client;
+        this.gateway = gateway;
+        guildId = config.get("guildId");
+        return gateway.on(MemberJoinEvent.class, memberJoinEvent -> doMemberJoinEvent(memberJoinEvent)).then();
+    }
+
     public Mono<Void> updateMessage(GatewayDiscordClient gateway, DiscordClient client) {
         this.client = client;
         this.gateway = gateway;
@@ -92,6 +100,9 @@ public abstract class Action {
     protected abstract Mono<Object> doAction(Message message);
 
     protected Mono<Object> doReactionEvent(ReactionAddEvent reactionAddEvent) {
+        return Mono.empty();
+    }
+    protected Mono<Object> doMemberJoinEvent(MemberJoinEvent memberJoinEvent) {
         return Mono.empty();
     }
 
@@ -267,7 +278,7 @@ public abstract class Action {
 //                logger.info("sent DM");
 //                return Mono.empty();
 //            }).block();
-            dmMe("**something broke!!**\r\n\r\n " + finalSStackTrace);
+            dmMe("**something broke!!**\n\n  ```\n" + finalSStackTrace+"\n```");
         } catch (Throwable e2) {
 
             logger.error("Exception", e2);

@@ -3,6 +3,8 @@ package action;
 import action.export.ExportUtils;
 import action.export.model.WarningData;
 import discord4j.common.util.Snowflake;
+import discord4j.core.event.domain.guild.MemberJoinEvent;
+import discord4j.core.object.entity.Member;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.emoji.Emoji;
 import discord4j.rest.http.client.ClientException;
@@ -45,49 +47,45 @@ public class Welcome extends Action {
             //watch for new users
 
             if (message.getChannelId().asString().equals(log)) {
-                if (message.getContent().contains(param)) {
-                    logger.info("Member joined");
-
-                    String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
-
-                    try {
-                        joined(message, memberId);
-                    } catch (Exception ignored) {
-                        logger.info("user has dms closed");
-                    }
-                    try {
-                        client.getGuildById(Snowflake.of(guildId)).addMemberRole(
-                                Snowflake.of(memberId),
-                                Snowflake.of(giveawayRole),
-                                "Add Giveaway role").block();
-
-                    } catch (ClientException e) {
-                        //member left the server
-                        logger.info("user left the server " + memberId);
-
-                    }
-                    LocalDateTime now = LocalDateTime.now().plusDays(4);
-                    ExportUtils.updateWarningData(memberId + "", Timestamp.valueOf(now));
-
-                    ExportUtils.addMember("oui");
-
-//                    logger.info("Member joined is " + memberId);
-//                    client.getGuildById(Snowflake.of(guildId)).addMemberRole(
-//                            Snowflake.of(memberId),
-//                            Snowflake.of(chefRole),
-//                            "welcome").block();
+                if (message.getContent().contains(param) || message.getContent().contains("joined the franchise.")) {
+//                    logger.info("Member joined");
 //
-//                    StringBuilder sb = new StringBuilder();
-//                    sb.append("Welcome to OUI you now have access to the command `!ot` and an extra daily task in `!g`. You also should have some free menu slots.\r\n");
-//                    sb.append("Please follow our rules <#840895366287065099> and look at <#887022305581092904> to see what each channel is for.\r\n");
-//                    sb.append("If you have any questions reach out to a recruiter and they can help you out.");
-//                    gateway.getUserById(Snowflake.of(memberId)).block().getPrivateChannel().flatMap(channel -> {
-//                        channel.createMessage(sb.toString()).block();
-//                        logger.info("sent DM");
-//                        return Mono.empty();
-//                    }).block();
+//                    String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
 //
-//                    message.addReaction(Emoji.unicode("\uD83D\uDC4D")).block();
+//                    try {
+//                        joined(message, memberId);
+//                    } catch (Exception ignored) {
+//                        logger.info("user has dms closed");
+//                    }
+//                    try {
+//                        client.getGuildById(Snowflake.of(guildId)).addMemberRole(
+//                                Snowflake.of(memberId),
+//                                Snowflake.of(giveawayRole),
+//                                "Add Giveaway role").block();
+//
+//                    } catch (ClientException e) {
+//                        //member left the server
+//                        logger.info("user left the server " + memberId);
+//
+//                    }
+//                    LocalDateTime now = LocalDateTime.now().plusDays(4);
+//                    ExportUtils.updateWarningData(memberId + "", Timestamp.valueOf(now));
+//
+//                    ExportUtils.addMember("oui");
+                    // 3 is the 2nd id in the message as the ids have `` around it
+
+                    if (memberJoined(message, 3) == false) {
+
+                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
+                        ExportUtils.addTemp(memberId);
+                    }
+                }
+                if (message.getContent().contains("Application from")) {
+                    if (memberJoined(message, 1) == false) {
+
+                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
+                        ExportUtils.addTemp(memberId);
+                    }
                 }
             }
 
@@ -266,6 +264,68 @@ public class Welcome extends Action {
         return Mono.empty();
     }
 
+
+    private boolean memberJoined(Message message, int location){
+        boolean inServer = true;
+
+        logger.info("Member joined");
+
+        String memberId = message.getContent().split("`")[location].split("]")[0].substring(1);
+
+
+        try {
+            joined(message, memberId);
+        } catch (Exception ignored) {
+            logger.info("user has dms closed");
+        }
+        try {
+            client.getGuildById(Snowflake.of(guildId)).addMemberRole(
+                    Snowflake.of(memberId),
+                    Snowflake.of(giveawayRole),
+                    "Add Giveaway role").block();
+
+        } catch (ClientException e) {
+            //member left the server
+            logger.info("user left the server " + memberId);
+            inServer = false;
+
+        }
+        LocalDateTime now = LocalDateTime.now().plusDays(4);
+        ExportUtils.updateWarningData(memberId + "", Timestamp.valueOf(now));
+
+        ExportUtils.addMember("oui");
+        return inServer;
+    }
+
+
+    @Override
+    protected Mono<Object> doMemberJoinEvent(MemberJoinEvent memberJoinEvent) {
+        if (memberJoinEvent.getGuildId().asString().equals(guildId)) {
+            Member member = memberJoinEvent.getMember();
+            Snowflake id = member.getId();
+            String username = member.getUsername();
+
+            if (ExportUtils.isTemp(id.asString())) {
+                joined(null, id.asString());
+                ExportUtils.deleteTemp(id.asString());
+
+                client.getGuildById(Snowflake.of(guildId)).removeMemberRole(
+                        Snowflake.of(id.asString()),
+                        Snowflake.of(1572111753670696981L),
+                        "Remove Temp Role").block();
+
+                client.getGuildById(Snowflake.of(guildId)).addMemberRole(
+                        Snowflake.of(id.asString()),
+                        Snowflake.of(giveawayRole),
+                        "Add Giveaway role").block();
+            }
+
+            logger.info("{} joined with id {}", username, id.asString());
+        }
+
+        return Mono.empty();
+    }
+
     private void joined(Message message, String memberId) {
         logger.info("Member joined is " + memberId);
         client.getGuildById(Snowflake.of(guildId)).addMemberRole(
@@ -286,6 +346,8 @@ public class Welcome extends Action {
             return Mono.empty();
         }).block();
 
-        message.addReaction(Emoji.unicode("\uD83D\uDC4D")).block();
+        if (message != null) {
+            message.addReaction(Emoji.unicode("\uD83D\uDC4D")).block();
+        }
     }
 }

@@ -86,6 +86,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -104,6 +105,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -214,6 +216,7 @@ public class ReminderUtils {
                 Reminder reminder = new Reminder(rs.getString(1), ReminderType.getReminderType(rs.getString(2)), rs.getTimestamp(3), rs.getString(4));
                 reminders.add(reminder);
             }
+            con.close();
 
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -236,6 +239,7 @@ public class ReminderUtils {
                 reminder.setId(rs.getLong(5));
                 reminders.add(reminder);
             }
+            con.close();
 
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -621,6 +625,7 @@ public class ReminderUtils {
 
             }
             st.executeBatch();
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -638,6 +643,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -656,6 +662,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -674,6 +681,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -691,6 +699,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -707,6 +716,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -723,6 +733,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -739,6 +750,7 @@ public class ReminderUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }

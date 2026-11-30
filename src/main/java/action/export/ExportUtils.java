@@ -261,7 +261,9 @@ public class ExportUtils {
                 pst = con.prepareStatement("INSERT INTO member_donations (name, donation) VALUES (?, ?)");
                 pst.setString(1, id);
                 pst.setLong(2, donation);
-                return pst.execute();
+                boolean result = pst.execute();
+                con.close();
+                return result;
             }
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -279,7 +281,9 @@ public class ExportUtils {
             pst.setString(1, id);
             pst.setLong(2, donation);
             pst.setTimestamp(3, donation_time);
-            return pst.execute();
+            boolean result = pst.execute();
+            con.close();
+            return result;
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -322,6 +326,7 @@ public class ExportUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -340,6 +345,7 @@ public class ExportUtils {
                 con.close();
                 return true;
             }
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -382,7 +388,9 @@ public class ExportUtils {
                 pst.setString(1, warningData.getName());
                 pst.setTimestamp(2, warningData.getLastWarning());
                 pst.setTimestamp(3, warningData.getImmunityUntil());
-                return pst.execute();
+                boolean result = pst.execute();
+                con.close();
+                return result;
             }
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -406,7 +414,9 @@ public class ExportUtils {
                 pst = con.prepareStatement("INSERT INTO warning_data (name, giveaway_until ) VALUES (?, ?)");
                 pst.setString(1, id);
                 pst.setTimestamp(2, giveawayUntil);
-                return pst.execute();
+                boolean result = pst.execute();
+                con.close();
+                return result;
             }
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -430,7 +440,9 @@ public class ExportUtils {
                 pst = con.prepareStatement("INSERT INTO warning_data (name, immunity_until ) VALUES (?, ?)");
                 pst.setString(1, id);
                 pst.setTimestamp(2, mercyUntil);
-                return pst.execute();
+                boolean result = pst.execute();
+                con.close();
+                return result;
             }
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -454,7 +466,9 @@ public class ExportUtils {
                 pst = con.prepareStatement("INSERT INTO warning_data (name, last_warning ) VALUES (?, ?)");
                 pst.setString(1, id);
                 pst.setTimestamp(2, warningTime);
-                return pst.execute();
+                boolean result = pst.execute();
+                con.close();
+                return result;
             }
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -560,6 +574,51 @@ public class ExportUtils {
         }
     }
 
+
+    public static void addTemp(String name) {
+        try {
+            Connection con = databaseUtils.getConnection();
+            PreparedStatement pst = con.prepareStatement("INSERT INTO temp_joiner (user_id) VALUES (?)");
+            pst.setString(1, name);
+            pst.execute();
+            con.close();
+        } catch (SQLException ex) {
+            databaseUtils.printException(ex);
+        }
+    }
+
+
+    public static void deleteTemp(String name) {
+        try {
+            Connection con = databaseUtils.getConnection();
+            PreparedStatement pst = con.prepareStatement("DELETE FROM temp_joiner where user_id = ?");
+            pst.setString(1, name);
+            pst.execute();
+            con.close();
+        } catch (SQLException ex) {
+            databaseUtils.printException(ex);
+        }
+    }
+
+    public static boolean isTemp(String name) {
+        try {
+            Connection con = databaseUtils.getConnection();
+            PreparedStatement pst = con.prepareStatement("SELECT * FROM temp_joiner where user_id = ?");
+            pst.setString(1, name);
+            ResultSet rs = pst.executeQuery();
+            while (rs.next()) {
+                int result = rs.getInt(1);
+                con.close();
+                // found a record, they are a temp joiner
+                return true;
+            }
+            con.close();
+        } catch (SQLException ex) {
+            databaseUtils.printException(ex);
+        }
+        return false;
+    }
+
     public static void setMember(String name, int members) {
         try {
             Connection con = databaseUtils.getConnection();
@@ -582,7 +641,9 @@ public class ExportUtils {
             pst.setString(1, name);
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
-                return rs.getInt(1);
+                int result = rs.getInt(1);
+                con.close();
+                return result;
             }
             con.close();
 
@@ -599,7 +660,9 @@ public class ExportUtils {
             pst.setString(1, name);
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
-                return rs.getInt(1);
+                int result = rs.getInt(1);
+                con.close();
+                return result;
             }
             con.close();
         } catch (SQLException ex) {
@@ -631,9 +694,11 @@ public class ExportUtils {
             pst.setString(1, name);
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
-                return rs.getLong(1);
+                long result = rs.getLong(1);
+                con.close();
+                return result;
             }
-
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -649,9 +714,11 @@ public class ExportUtils {
             pst.setString(1, name);
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
-                return rs.getLong(1);
+                double result = rs.getDouble(1);
+                con.close();
+                return result;
             }
-
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -750,7 +817,9 @@ public class ExportUtils {
             ResultSet rs = pst.executeQuery();
 
             while (rs.next()) {
-                return rs.getTimestamp(1).toLocalDateTime();
+                LocalDateTime result = rs.getTimestamp(1).toLocalDateTime();
+                con.close();
+                return result;
             }
             con.close();
 
@@ -801,7 +870,7 @@ public class ExportUtils {
             pst.setString(1, guild);
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
-                return new FranchiseConfig(
+                FranchiseConfig franchiseConfig =  new FranchiseConfig(
                         rs.getString(1),
                         rs.getString(2),
                         rs.getString(3),
@@ -814,7 +883,10 @@ public class ExportUtils {
                         rs.getString(10),
                         rs.getString(11)
                 );
+                con.close();
+                return franchiseConfig;
             }
+            con.close();
 
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
@@ -838,7 +910,7 @@ public class ExportUtils {
             pst.setString(1, name);
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
-                return new FranchiseConfig(
+                FranchiseConfig franchiseConfig =  new FranchiseConfig(
                         rs.getString(1),
                         rs.getString(2),
                         rs.getString(3),
@@ -851,7 +923,10 @@ public class ExportUtils {
                         rs.getString(10),
                         rs.getString(11)
                 );
+                con.close();
+                return franchiseConfig;
             }
+            con.close();
 
         } catch (SQLException ex) {
             databaseUtils.printException(ex);

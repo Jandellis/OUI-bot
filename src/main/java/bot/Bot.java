@@ -329,6 +329,7 @@ public class Bot {
                             .and(new GiveawayMembers().action(gateway, client))
                             .and(new GiveawayTotal().action(gateway, client))
                             .and(new Welcome().action(gateway, client))
+                            .and(new Welcome().memberJoin(gateway, client))
 //                            .and(new CheapSaucePing().action(gateway, client))
                             .and(new SpeedJar().action(gateway, client))
                             .and(new AddAlert().action(gateway, client))

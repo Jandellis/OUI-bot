@@ -48,6 +48,7 @@ public class UpgradeUtils {
 
 
             st.executeBatch();
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -77,11 +78,13 @@ public class UpgradeUtils {
                         rs.getString(3),
                         rs.getInt(4)
                 );
+                con.close();
                 return userUpgrades;
             }
 
 
 //            st.executeBatch();
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
@@ -124,6 +127,7 @@ public class UpgradeUtils {
                 p.execute();
             }
             st.executeBatch();
+            con.close();
         } catch (SQLException ex) {
             databaseUtils.printException(ex);
         }
