@@ -517,6 +517,9 @@ public class DoReminder extends Action {
     public void startUp() {
 
         logger.info("Creating reminders on reboot");
+
+        logger.info("Started");
+        System.out.println("Started");
 //        for (Reminder reminder : ReminderUtils.loadReminder()) {
 //            runReminder(reminder);
 //        }

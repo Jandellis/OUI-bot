@@ -112,7 +112,7 @@ public class CreateProfile extends Action implements EmbedAction {
                             Status status = Status.getStatus(embed.footer().get().text());
                             if (id == null) {
 
-                                if (embed.author().get().iconUrl().get().contains("https://cdn.discordapp.com/embed/avatars")){
+                                if (embed.thumbnail().get().url().get().contains("https://cdn.discordapp.com/embed/avatars")){
                                     return Mono.empty();
                                 }
 

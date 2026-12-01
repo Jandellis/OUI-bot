@@ -1,12 +1,13 @@
 package action.upgrades.model;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Location {
 
     LocationEnum name;
-    HashMap<String, Upgrade> upgrades;
+    private volatile HashMap<String, Upgrade> upgrades;
 
     public Location(LocationEnum name) {
         this.name = name;
@@ -24,6 +25,19 @@ public class Location {
         Upgrade upgrade = new Upgrade(name, fullName, boost, cost, max, emote);
         upgrade.setOptional(optional);
         upgrades.put(name, upgrade);
+    }
+    // method used by the db
+    public void addUpgrade(String name, String fullName, int boost, int cost, int max,
+                           String emote, boolean optional, boolean income, String boostLabel) {
+        Upgrade upgrade = new Upgrade(name, fullName, boost, cost, max, emote);
+        upgrade.setOptional(optional);
+        upgrade.setIncome(income);
+        upgrade.setBoostLabel(boostLabel);
+        upgrades.put(name, upgrade);
+    }
+
+    public void replaceUpgrades(Map<String, Upgrade> fresh) {
+        this.upgrades = new HashMap<>(fresh);
     }
 
     public int getCost(String name, int position) {

@@ -435,3 +435,29 @@ CREATE TABLE IF NOT EXISTS contract (
 
 
 alter table contract add detailed boolean;
+
+CREATE TABLE IF NOT EXISTS temp_joiner (
+    id serial PRIMARY KEY,
+    user_id VARCHAR(25)
+    );
+
+
+CREATE TABLE location_config (
+                                 name        VARCHAR(32)  PRIMARY KEY,
+                                 print_name  VARCHAR(64)  NOT NULL,
+                                 match_text  VARCHAR(64)  NULL
+);
+
+CREATE TABLE upgrade_config (
+                                location      VARCHAR(32)  NOT NULL,
+                                upgrade_key   VARCHAR(64)  NOT NULL,
+                                display_name  VARCHAR(100) NOT NULL,
+                                category      ENUM('hire','deco','ad','up','extra') NOT NULL,
+                                boost         INT          NOT NULL,
+                                base_cost     BIGINT       NOT NULL,
+                                max_level     INT          NOT NULL,
+                                is_extra      BOOLEAN      NOT NULL DEFAULT FALSE,
+                                boost_type    ENUM('INCOME','OTHER') NOT NULL DEFAULT 'INCOME',
+                                boost_label   VARCHAR(40)  NULL,
+                                PRIMARY KEY (location, upgrade_key)
+);

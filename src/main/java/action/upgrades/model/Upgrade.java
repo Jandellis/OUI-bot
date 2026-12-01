@@ -10,6 +10,8 @@ public class Upgrade {
     boolean optional = false;
     boolean hire = false;
     String emote;
+    private boolean income = true;
+    private String boostLabel;
 
     public Upgrade(String name, String fullName, int boost, int cost, int max, String emote) {
         this.name = name;
@@ -64,4 +66,9 @@ public class Upgrade {
     public String getEmote() {
         return emote;
     }
+    public boolean isIncome() { return income; }
+    public void setIncome(boolean income) { this.income = income; }
+
+    public String getBoostLabel() { return boostLabel; }
+    public void setBoostLabel(String boostLabel) { this.boostLabel = boostLabel; }
 }

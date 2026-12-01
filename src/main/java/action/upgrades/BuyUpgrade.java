@@ -58,11 +58,19 @@ public class BuyUpgrade extends Action implements EmbedAction {
     String upEmote =  ":construction_site:";
     String extraEmote =  ":wrench:";
 
+    String recruiter;
+    String paramLoad;
+    String paramReset;
+    UpgradeImporter importer;
 
     public BuyUpgrade() {
         paramUp = "cyUp";
         paramStats = "cyStats";
         paramUpLimit = "cyLimitUp";
+        paramLoad = "cyLoad";
+        paramReset = "cyReset";
+        recruiter = config.get("recruiter");
+        importer = new UpgradeImporter();
 
 
         //hire
@@ -456,9 +464,25 @@ public class BuyUpgrade extends Action implements EmbedAction {
         event.addUpgrade("Email Campaign", "Email Campaign", 100, 4000, 40, extraEmote);
         event.addUpgrade("Flashy Lights", "Flashy Lights", 250, 5000, 30, extraEmote);
         locations.add(event);
+        loadAllLocations();
 
 
         watchChannels = Arrays.asList(config.get("watchChannels").split(","));
+    }
+
+    private void loadAllLocations() {
+        locations.forEach(location ->{
+                UpgradeUtils.loadLocationFromDb(location);
+        });
+    }
+
+    public boolean reloadLocation(LocationEnum which) {
+        for (Location location : locations) {
+            if (location.getName() == which) {
+                return UpgradeUtils.loadLocationFromDb(location);
+            }
+        }
+        return false;
     }
 
     @Override
@@ -664,57 +688,79 @@ public class BuyUpgrade extends Action implements EmbedAction {
                             if (upgrade.getCurrentCost() > 0) {
                                 //make the page
                                 if (startPage == -1 || endPage == -1 || (startPage <= count && endPage >= count)) {
-                                    String value = "";
-                                    value = String.format("%,d", upgrade.getCurrentCost());
-                                    String boost = "";
-                                    boost = String.format("%,d", upgrade.getBoost());
-                                    String line = count +" - "+upgrade.getEmote()+" `" + upgrade.getUpgrade() + "` - **$" + value + "**";
-                                    int space = 35;
-                                    if (location.getName() == LocationEnum.hq) {
-                                        space = 60;
-                                    }
+//                                    String value = "";
+//                                    value = String.format("%,d", upgrade.getCurrentCost());
+//                                    String boost = "";
+//                                    boost = String.format("%,d", upgrade.getBoost());
+//                                    String line = count +" - "+upgrade.getEmote()+" `" + upgrade.getUpgrade() + "` - **$" + value + "**";
+//                                    int space = 35;
+//                                    if (location.getName() == LocationEnum.hq) {
+//                                        space = 60;
+//                                    }
+//                                    int length = space - line.length();
+//                                    sb.append(line);
+//                                    sb.append(" ");
+//                                    for (int i = 0; i < length; i++) {
+//                                        sb.append("-");
+//                                    }
+//                                    Boolean fakeBoost = false;
+//                                    if (upgrade.getUpgrade().equals("tipjar") || (upgrade.getUpgrade().equals("Trick-or-Treat")  && location.getName().equals(LocationEnum.popup))) {
+//                                        boost = " more tips";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("appliances") || (upgrade.getUpgrade().equals("concession")  && location.getName().equals(LocationEnum.popup))) {
+//                                        boost = " more work";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("Customer Service Department")) {
+//                                        boost = " 4% tip";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("Food Services Department")) {
+//                                        boost = " 4% work";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("Overtime Management")) {
+//                                        boost = " 100% overtime";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("Lunch Rush Initiative")) {
+//                                        boost = " 1 Hour lunch rush";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("Task Booster")) {
+//                                        boost = " 100% Daily task";
+//                                        fakeBoost = true;
+//                                    }
+//                                    if (upgrade.getUpgrade().equals("Worker Efficiency")) {
+//                                        boost = " mover overtime";
+//                                        fakeBoost = true;
+//                                    }
+//                                    sb.append("*(+$" + boost + ")*\n");
+//                                    totalCost = totalCost + upgrade.getCurrentCost();
+//                                    if (!fakeBoost) {
+//                                        totalBoost = totalBoost + upgrade.getBoost();
+//                                    }
+                                    String value = String.format("%,d", upgrade.getCurrentCost());
+                                    String boost = String.format("%,d", upgrade.getBoost());
+                                    String line = count + " - " + upgrade.getEmote() + " `" + upgrade.getUpgrade() + "` - **$" + value + "**";
+                                    int space = location.getName() == LocationEnum.hq ? 60 : 35;
                                     int length = space - line.length();
                                     sb.append(line);
                                     sb.append(" ");
                                     for (int i = 0; i < length; i++) {
                                         sb.append("-");
                                     }
-                                    Boolean fakeBoost = false;
-                                    if (upgrade.getUpgrade().equals("tipjar") || (upgrade.getUpgrade().equals("Trick-or-Treat")  && location.getName().equals(LocationEnum.popup))) {
-                                        boost = " more tips";
-                                        fakeBoost = true;
+
+                                    Upgrade def = location.getUpgrades().get(upgrade.getUpgrade());
+                                    boolean income = def == null || def.isIncome();
+                                    if (!income && def.getBoostLabel() != null) {
+                                        boost = " " + def.getBoostLabel();
                                     }
-                                    if (upgrade.getUpgrade().equals("appliances") || (upgrade.getUpgrade().equals("concession")  && location.getName().equals(LocationEnum.popup))) {
-                                        boost = " more work";
-                                        fakeBoost = true;
-                                    }
-                                    if (upgrade.getUpgrade().equals("Customer Service Department")) {
-                                        boost = " 4% tip";
-                                        fakeBoost = true;
-                                    }
-                                    if (upgrade.getUpgrade().equals("Food Services Department")) {
-                                        boost = " 4% work";
-                                        fakeBoost = true;
-                                    }
-                                    if (upgrade.getUpgrade().equals("Overtime Management")) {
-                                        boost = " 100% overtime";
-                                        fakeBoost = true;
-                                    }
-                                    if (upgrade.getUpgrade().equals("Lunch Rush Initiative")) {
-                                        boost = " 1 Hour lunch rush";
-                                        fakeBoost = true;
-                                    }
-                                    if (upgrade.getUpgrade().equals("Task Booster")) {
-                                        boost = " 100% Daily task";
-                                        fakeBoost = true;
-                                    }
-                                    if (upgrade.getUpgrade().equals("Worker Efficiency")) {
-                                        boost = " mover overtime";
-                                        fakeBoost = true;
-                                    }
+
                                     sb.append("*(+$" + boost + ")*\n");
                                     totalCost = totalCost + upgrade.getCurrentCost();
-                                    if (!fakeBoost) {
+                                    if (income) {
                                         totalBoost = totalBoost + upgrade.getBoost();
                                     }
                                 }
@@ -808,6 +854,7 @@ public class BuyUpgrade extends Action implements EmbedAction {
 
 
                         message.getChannel().block().createMessage(embed.build()).block();
+                        return Mono.empty();
 
                     }
                     action = getAction(message, paramStats.toLowerCase());
@@ -873,18 +920,18 @@ public class BuyUpgrade extends Action implements EmbedAction {
 
                         // if list is missing something, try and add it at 0;
                         if (location.getUpgrades().size() != list.size()) {
-                            location.getUpgrades().forEach((name, upgrade) -> {
-                                AtomicBoolean found = new AtomicBoolean(false);
-                                list.forEach(userUpgrades -> {
-                                    if (userUpgrades.getUpgrade().equals(upgrade.getName())) {
-                                        found.set(true);
-                                    }
-                                });
-
-                                if (found.get() == false) {
-                                    list.add(new UserUpgrades(name, location.getName().getName(), upgrade.getName(), 0));
-                                }
-                            });
+//                            location.getUpgrades().forEach((name, upgrade) -> {
+//                                AtomicBoolean found = new AtomicBoolean(false);
+//                                list.forEach(userUpgrades -> {
+//                                    if (userUpgrades.getUpgrade().equals(upgrade.getName())) {
+//                                        found.set(true);
+//                                    }
+//                                });
+//
+//                                if (found.get() == false) {
+//                                    list.add(new UserUpgrades(name, location.getName().getName(), upgrade.getName(), 0));
+//                                }
+//                            });
                             logger.info("Adding missing items into the list");
                         }
 
@@ -908,51 +955,71 @@ public class BuyUpgrade extends Action implements EmbedAction {
                         AtomicLong totalBoost = new AtomicLong();
                         location.getUpgrades().forEach((name, upgrade) -> {
                             int max = upgrade.getMax();
-                            StringBuilder sb = new StringBuilder(upgrade.getName() + "-"+ upgrade.getBoost()+ "-"+upgrade.getMax()+ "\r\n");
+                            int boost = upgrade.isIncome() ? upgrade.getBoost() : 0;
                             for (int i = 0; i < max; i++) {
                                 totalUpgrades.getAndIncrement();
                                 totalCost.addAndGet(location.getCost(upgrade.getName(), i + 1));
-                                int boost = upgrade.getBoost();
-                                if (upgrade.getName().equals("appliances") ||
-                                        (upgrade.getName().equals("concession") && location.getName().equals(LocationEnum.popup)) ||
-                                    upgrade.getName().equals("tipjar") ||
-                                        (upgrade.getName().equals("Trick-or-Treat") && location.getName().equals(LocationEnum.popup)) ||
-                                    upgrade.getName().equals("Customer Service Department") ||
-                                    upgrade.getName().equals("Food Services Department") ||
-                                    upgrade.getName().equals("Overtime Management") ||
-                                    upgrade.getName().equals("Lunch Rush Initiative") ||
-                                    upgrade.getName().equals("Task Booster")||
-                                    upgrade.getName().equals("Worker Efficiency")) {
-                                    boost = 0;
-                                }
                                 totalBoost.addAndGet(boost);
-                                int pos = i+ 1;
-                                sb.append(pos + "-" + location.getCost(upgrade.getName(), pos) +"\r\n");
-                            }
-                            if (userId.equals("292839877563908097")) {
-//                                dmMe(sb.toString());
                             }
                         });
+//                        location.getUpgrades().forEach((name, upgrade) -> {
+//                            int max = upgrade.getMax();
+//                            StringBuilder sb = new StringBuilder(upgrade.getName() + "-"+ upgrade.getBoost()+ "-"+upgrade.getMax()+ "\r\n");
+//                            for (int i = 0; i < max; i++) {
+//                                totalUpgrades.getAndIncrement();
+//                                totalCost.addAndGet(location.getCost(upgrade.getName(), i + 1));
+//                                int boost = upgrade.getBoost();
+//                                if (upgrade.getName().equals("appliances") ||
+//                                        (upgrade.getName().equals("concession") && location.getName().equals(LocationEnum.popup)) ||
+//                                    upgrade.getName().equals("tipjar") ||
+//                                        (upgrade.getName().equals("Trick-or-Treat") && location.getName().equals(LocationEnum.popup)) ||
+//                                    upgrade.getName().equals("Customer Service Department") ||
+//                                    upgrade.getName().equals("Food Services Department") ||
+//                                    upgrade.getName().equals("Overtime Management") ||
+//                                    upgrade.getName().equals("Lunch Rush Initiative") ||
+//                                    upgrade.getName().equals("Task Booster")||
+//                                    upgrade.getName().equals("Worker Efficiency")) {
+//                                    boost = 0;
+//                                }
+//                                totalBoost.addAndGet(boost);
+//                                int pos = i+ 1;
+//                                sb.append(pos + "-" + location.getCost(upgrade.getName(), pos) +"\r\n");
+//                            }
+//                            if (userId.equals("292839877563908097")) {
+////                                dmMe(sb.toString());
+//                            }
+//                        });
 
 
                         int countLeft = 0;
                         Long costLeft = 0L;
                         Long boostLeft = 0L;
+//                        for (UserUpgrades upgrade : total) {
+//                            if (upgrade.getCurrentCost() > 0) {
+//                                countLeft++;
+//                                costLeft = costLeft + upgrade.getCurrentCost();
+//                                if (!upgrade.getUpgrade().equals("appliances") &&
+//                                    !upgrade.getUpgrade().equals("tipjar") &&
+//                                    !upgrade.getUpgrade().equals("Customer Service Department") &&
+//                                    !upgrade.getUpgrade().equals("Food Services Department") &&
+//                                    !upgrade.getUpgrade().equals("Overtime Management") &&
+//                                    !upgrade.getUpgrade().equals("Lunch Rush Initiative") &&
+//                                    !upgrade.getUpgrade().equals("Task Booster")) {
+//                                    boostLeft = boostLeft + upgrade.getBoost();
+////                                    logger.info("Added boost  " + upgrade.getUpgrade() + " $"+upgrade.getBoost());
+////                                } else {
+////                                    logger.info("skipping " + upgrade.getUpgrade());
+//                                }
+//                            }
+//                        }
                         for (UserUpgrades upgrade : total) {
                             if (upgrade.getCurrentCost() > 0) {
                                 countLeft++;
                                 costLeft = costLeft + upgrade.getCurrentCost();
-                                if (!upgrade.getUpgrade().equals("appliances") &&
-                                    !upgrade.getUpgrade().equals("tipjar") &&
-                                    !upgrade.getUpgrade().equals("Customer Service Department") &&
-                                    !upgrade.getUpgrade().equals("Food Services Department") &&
-                                    !upgrade.getUpgrade().equals("Overtime Management") &&
-                                    !upgrade.getUpgrade().equals("Lunch Rush Initiative") &&
-                                    !upgrade.getUpgrade().equals("Task Booster")) {
+
+                                Upgrade def = location.getUpgrades().get(upgrade.getUpgrade());
+                                if (def != null && def.isIncome()) {
                                     boostLeft = boostLeft + upgrade.getBoost();
-//                                    logger.info("Added boost  " + upgrade.getUpgrade() + " $"+upgrade.getBoost());
-//                                } else {
-//                                    logger.info("skipping " + upgrade.getUpgrade());
                                 }
                             }
                         }
@@ -974,6 +1041,7 @@ public class BuyUpgrade extends Action implements EmbedAction {
 
                         embed.description(sb.toString());
                         message.getChannel().block().createMessage(embed.build()).block();
+                        return Mono.empty();
 
                     }
 
@@ -1001,12 +1069,106 @@ public class BuyUpgrade extends Action implements EmbedAction {
                         return Mono.empty();
                     }
 
+                    action = getAction(message, paramLoad.toLowerCase());
+                    if (action != null  && hasPermission(message, recruiter) ) {
+                        handleLoadCommand(message, action);
+                        return Mono.empty();
+                    }
+                    action = getAction(message, paramReset.toLowerCase());
+                    if (action != null  && hasPermission(message, recruiter) ) {
+                        handleResetCommand(message, action);
+                        return Mono.empty();
+                    }
+
                 }
             } catch (Exception e) {
                 printException(e);
             }
         }
         return Mono.empty();
+    }
+
+    private void handleLoadCommand(Message message, String action) {
+        LocationEnum locationEnum = LocationEnum.getLocation(action);
+        if (locationEnum == null) {
+            reply(message, "Unknown location: " + action);
+            return;
+        }
+
+        Message target = message.getReferencedMessage().orElse(null);
+        if (target == null) {
+            reply(message, "Reply to the game's upgrade message with `" + paramLoad + " <location>`");
+            return;
+        }
+
+        int added = 0;
+        int updated = 0;
+        List<String> warnings = new ArrayList<>();
+
+        try {
+            for (EmbedData embed : target.getData().embeds()) {
+                if (!embed.title().toOptional().isPresent() || !embed.description().toOptional().isPresent()) {
+                    continue;
+                }
+                UpgradeImporter.Result result = importer.importUpgrades(
+                        locationEnum, embed.title().get(), embed.description().get());
+                added += result.added;
+                updated += result.updated;
+                warnings.addAll(result.warnings);
+            }
+        } catch (Exception e) {
+            printException(e);
+            reply(message, "Import failed, nothing saved: " + e.getMessage());
+            return;
+        }
+
+        boolean reloaded = reloadLocation(locationEnum);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("**").append(locationEnum.getName()).append("**: ")
+                .append(added).append(" added, ").append(updated).append(" updated")
+                .append(reloaded ? ", location reloaded.\n" : ", reload failed.\n");
+        warnings.forEach(w -> sb.append("- ").append(w).append("\n"));
+        reply(message, sb.toString());
+    }
+
+    private void reply(Message message, String text) {
+        message.getChannel().block().createMessage(text).block();
+    }
+
+    private void handleResetCommand(Message message, String action) {
+
+        // action might be just the location or the rest of the line, so take the first token
+        LocationEnum locationEnum = LocationEnum.getLocation(action.trim().split(" ")[0]);
+        if (locationEnum == null) {
+            reply(message, "Unknown location: " + action);
+            return;
+        }
+
+        String name = locationEnum.getName();
+        if (!message.getContent().toLowerCase().trim().endsWith("confirm")) {
+            reply(message, "This deletes **all users' progress** and the upgrade definitions for **" + name
+                    + "**. Run `" + paramReset + " " + name + " confirm` to proceed.");
+            return;
+        }
+
+        try {
+            int[] deleted = UpgradeUtils.resetLocation(locationEnum);
+            clearLocation(locationEnum);
+            reply(message, "**" + name + "** reset: " + deleted[1] + " upgrade definitions and "
+                    + deleted[0] + " user progress rows deleted.");
+        } catch (Exception e) {
+            printException(e);
+            reply(message, "Reset failed, nothing was deleted: " + e.getMessage());
+        }
+    }
+
+    private void clearLocation(LocationEnum which) {
+        for (Location location : locations) {
+            if (location.getName() == which) {
+                location.replaceUpgrades(Collections.<String, Upgrade>emptyMap());
+            }
+        }
     }
 
 
@@ -1147,6 +1309,9 @@ public class BuyUpgrade extends Action implements EmbedAction {
             name = "popup";
         }
         if (name.contains("Halloween Carnival") || footer.contains("Halloween Carnival Shack")) {
+            name = "popup";
+        }
+        if (name.contains("Winter Market") || footer.contains("Winter Market Shack")) {
             name = "popup";
         }
         if (name.contains("Team")) {

@@ -46,47 +46,105 @@ public class Popup  extends Action {
                  ✅ 70% — 🎟 15 Golden Tickets • ⚡ −30% Tips Cooldown, −30% OT Cooldown (30d)
                  ✅ 85% — ⏰ 23 Lunch Rushes • ⚡ −40% Tips Cooldown, −40% OT Cooldown, +10% Tips Payout (30d)
                  🔒 100% — 🎟 38 Golden Tickets • ⚡ −50% Tips Cooldown, −50% OT Cooldown, +25% Tips Payout (30d)
-                 */
+//                 */
+//                Contract zero = new Contract(">0%", "", "\uD83E\uDDFE 50 Coupons");
+//                zero.setTipsCoolDown(0.95);
+//                zero.setOvertimeCoolDown(0.95);
+//                contracts.add(zero);
+//
+//                Contract ten = new Contract("10%", "", "\uD83C\uDF9F 5 Golden Tickets, \uD83E\uDDFE 50 Coupons");
+//                ten.setTipsCoolDown(0.90);
+//                ten.setOvertimeCoolDown(0.90);
+//                contracts.add(ten);
+//
+//                Contract tewetyFive = new Contract("25%", "", "\u23F0 8 Lunch Rushes, \uD83C\uDF9F 5 Golden Tickets, \uD83E\uDDFE 50 Coupons");
+//                tewetyFive.setTipsCoolDown(0.85);
+//                tewetyFive.setOvertimeCoolDown(0.85);
+//                contracts.add(tewetyFive);
+//
+//                Contract forty = new Contract("40%", "", "\uD83C\uDF9F 15 Golden Tickets, \u23F0 8 Lunch Rushes, \uD83E\uDDFE 50 Coupons");
+//                forty.setTipsCoolDown(0.80);
+//                forty.setOvertimeCoolDown(0.80);
+//                contracts.add(forty);
+//
+//                Contract fiftyFive = new Contract("55%", "", "\uD83E\uDDFE 150 Coupons, \uD83C\uDF9F 15 Golden Tickets, \u23F0 8 Lunch Rushes");
+//                fiftyFive.setTipsCoolDown(0.75);
+//                fiftyFive.setOvertimeCoolDown(0.75);
+//                contracts.add(fiftyFive);
+//
+//                Contract seventy = new Contract("70%", "", "\uD83C\uDF9F 30 Golden Tickets, \uD83E\uDDFE 150 Coupons, \u23F0 8 Lunch Rushes");
+//                seventy.setTipsCoolDown(0.70);
+//                seventy.setOvertimeCoolDown(0.70);
+//                contracts.add(seventy);
+//
+//                Contract eightyFive = new Contract("85%", "", "\u23F0 31 Lunch Rushes, \uD83C\uDF9F 30 Golden Tickets, \uD83E\uDDFE 150 Coupons");
+//                eightyFive.setTipsCoolDown(0.60);
+//                eightyFive.setOvertimeCoolDown(0.60);
+//                eightyFive.setTipsBuff(1.10);
+//                contracts.add(eightyFive);
+//
+//                Contract oneHundard = new Contract("100%", "", "\uD83C\uDF9F 68 Golden Tickets, \u23F0 31 Lunch Rushes, \uD83E\uDDFE 150 Coupons");
+//                oneHundard.setTipsCoolDown(0.50);
+//                oneHundard.setOvertimeCoolDown(0.50);
+//                oneHundard.setTipsBuff(1.25);
+//                contracts.add(oneHundard);
+
+/*
+✅ >0% — 🧾 50 Coupons • ⚡ +5% Hourly Income, +5% OT Payout (30d)
+🔒 10% — 🎟 5 Golden Tickets • ⚡ +10% Hourly Income, +10% OT Payout (30d)
+🔒 25% — ⏰ 8 Lunch Rushes • ⚡ +15% Hourly Income, +15% OT Payout (30d)
+🔒 40% — 🎟 10 Golden Tickets • ⚡ +20% Hourly Income, +20% OT Payout (30d)
+🔒 55% — 🧾 100 Coupons • ⚡ +25% Hourly Income, +25% OT Payout (30d)
+🔒 70% — 🎟 15 Golden Tickets • ⚡ +30% Hourly Income, +30% OT Payout (30d)
+🔒 85% — ⏰ 23 Lunch Rushes • ⚡ +40% Hourly Income, +40% OT Payout, +10% Work Payout (30d)
+🔒 100% — 🎟 38 Golden Tickets • ⚡ +50% Hourly Income, +50% OT Payout, +25% Work Payout (30d)
+ */
                 Contract zero = new Contract(">0%", "", "\uD83E\uDDFE 50 Coupons");
-                zero.setTipsCoolDown(0.95);
-                zero.setOvertimeCoolDown(0.95);
+                zero.setHourIncomeBuff(1.05);
+                zero.setOvertimeBuff(1.05);
                 contracts.add(zero);
 
                 Contract ten = new Contract("10%", "", "\uD83C\uDF9F 5 Golden Tickets, \uD83E\uDDFE 50 Coupons");
-                ten.setTipsCoolDown(0.90);
-                ten.setOvertimeCoolDown(0.90);
+                ten.setHourIncomeBuff(1.1);
+                ten.setOvertimeBuff(1.1);
                 contracts.add(ten);
 
                 Contract tewetyFive = new Contract("25%", "", "\u23F0 8 Lunch Rushes, \uD83C\uDF9F 5 Golden Tickets, \uD83E\uDDFE 50 Coupons");
-                tewetyFive.setTipsCoolDown(0.85);
-                tewetyFive.setOvertimeCoolDown(0.85);
+
+                tewetyFive.setHourIncomeBuff(1.15);
+                tewetyFive.setOvertimeBuff(1.15);
                 contracts.add(tewetyFive);
 
                 Contract forty = new Contract("40%", "", "\uD83C\uDF9F 15 Golden Tickets, \u23F0 8 Lunch Rushes, \uD83E\uDDFE 50 Coupons");
-                forty.setTipsCoolDown(0.80);
-                forty.setOvertimeCoolDown(0.80);
+
+                forty.setHourIncomeBuff(1.2);
+                forty.setOvertimeBuff(1.2);
                 contracts.add(forty);
 
                 Contract fiftyFive = new Contract("55%", "", "\uD83E\uDDFE 150 Coupons, \uD83C\uDF9F 15 Golden Tickets, \u23F0 8 Lunch Rushes");
-                fiftyFive.setTipsCoolDown(0.75);
-                fiftyFive.setOvertimeCoolDown(0.75);
+
+                fiftyFive.setHourIncomeBuff(1.25);
+                fiftyFive.setOvertimeBuff(1.25);
                 contracts.add(fiftyFive);
 
                 Contract seventy = new Contract("70%", "", "\uD83C\uDF9F 30 Golden Tickets, \uD83E\uDDFE 150 Coupons, \u23F0 8 Lunch Rushes");
-                seventy.setTipsCoolDown(0.70);
-                seventy.setOvertimeCoolDown(0.70);
+
+                seventy.setHourIncomeBuff(1.3);
+                seventy.setOvertimeBuff(1.3);
                 contracts.add(seventy);
 
                 Contract eightyFive = new Contract("85%", "", "\u23F0 31 Lunch Rushes, \uD83C\uDF9F 30 Golden Tickets, \uD83E\uDDFE 150 Coupons");
-                eightyFive.setTipsCoolDown(0.60);
-                eightyFive.setOvertimeCoolDown(0.60);
-                eightyFive.setTipsBuff(1.10);
+
+                eightyFive.setHourIncomeBuff(1.4);
+                eightyFive.setOvertimeBuff(1.4);
+                eightyFive.setWorkBuff(1.1);
+
                 contracts.add(eightyFive);
 
                 Contract oneHundard = new Contract("100%", "", "\uD83C\uDF9F 68 Golden Tickets, \u23F0 31 Lunch Rushes, \uD83E\uDDFE 150 Coupons");
-                oneHundard.setTipsCoolDown(0.50);
-                oneHundard.setOvertimeCoolDown(0.50);
-                oneHundard.setTipsBuff(1.25);
+                oneHundard.setHourIncomeBuff(1.50);
+                oneHundard.setOvertimeBuff(1.5);
+                oneHundard.setWorkBuff(1.25);
                 contracts.add(oneHundard);
 
                 Contracts contractsObj = new Contracts();
@@ -158,6 +216,7 @@ public class Popup  extends Action {
                             .addEmbed(embed.build())
                             .build());
                 }).block();
+                return Mono.empty();
             }
 
 

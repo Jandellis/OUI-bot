@@ -151,6 +151,8 @@ public class Bot {
                                     Mono.fromRunnable(() -> {
                                         final User self = event.getSelf();
                                         logger.info("Logged in as " + self.getUsername() + " " + self.getDiscriminator());
+                                        logger.info("Started");
+                                        System.out.println("Started");
 
                                         client.getChannelById(Snowflake.of("1002115224876359680")).createMessage("Logged in").block();
                                         gateway.updatePresence(ClientPresence.online(ClientActivity.watching("cyHelp"))).subscribe();

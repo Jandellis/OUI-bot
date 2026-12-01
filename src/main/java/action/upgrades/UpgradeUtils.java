@@ -1,5 +1,7 @@
 package action.upgrades;
 
+import action.upgrades.model.Location;
+import action.upgrades.model.LocationEnum;
 import action.upgrades.model.UserUpgrades;
 import bot.Config;
 import database.DatabaseUtils;
@@ -132,5 +134,80 @@ public class UpgradeUtils {
             databaseUtils.printException(ex);
         }
     }
+
+    public static boolean loadLocationFromDb(Location target) {
+        String sql = "SELECT upgrade_key, display_name, emote, boost, base_cost, max_level, "
+                + "is_extra, boost_type, boost_label "
+                + "FROM upgrade_config WHERE location = ?";
+
+        Location staging = new Location(target.getName());
+
+        try (Connection con = databaseUtils.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, target.getName().getName());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    staging.addUpgrade(
+                            rs.getString("upgrade_key"),
+                            rs.getString("display_name"),
+                            rs.getInt("boost"),
+                            Math.toIntExact(rs.getLong("base_cost")),
+                            rs.getInt("max_level"),
+                            rs.getString("emote"),
+                            rs.getBoolean("is_extra"),
+                            "INCOME".equals(rs.getString("boost_type")),
+                            rs.getString("boost_label"));
+                }
+            }
+        } catch (SQLException | ArithmeticException e) {
+            // ArithmeticException = a base_cost too big for the int-based Upgrade
+            databaseUtils.printException(e);
+            return false;
+        }
+
+        if (staging.getUpgrades().isEmpty()) {
+            logger.warn("No upgrades in DB for " + target.getName().getName() + ", keeping existing");
+            return false;
+        }
+
+        target.replaceUpgrades(staging.getUpgrades());
+        logger.info("Loaded " + staging.getUpgrades().size() + " upgrades for " + target.getName().getName());
+        return true;
+    }
+
+    /**
+     * Deletes all user progress and upgrade definitions for a location.
+     * @return {userRowsDeleted, configRowsDeleted}
+     */
+    public static int[] resetLocation(LocationEnum locationEnum) throws SQLException {
+        String location = locationEnum.getName();
+        int userRows = 0;
+        int configRows = 0;
+
+        try (Connection con = databaseUtils.getConnection()) {
+            con.setAutoCommit(false);
+            try (PreparedStatement users = con.prepareStatement("DELETE FROM user_upgrades WHERE location = ?");
+                 PreparedStatement config = con.prepareStatement("DELETE FROM upgrade_config WHERE location = ?")) {
+
+                users.setString(1, location);
+                userRows = users.executeUpdate();
+
+                config.setString(1, location);
+                configRows = config.executeUpdate();
+
+                con.commit();
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            } finally {
+                con.setAutoCommit(true);
+            }
+        }
+        return new int[]{userRows, configRows};
+    }
+
+
 
 }
