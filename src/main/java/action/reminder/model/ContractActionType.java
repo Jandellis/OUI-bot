@@ -5,6 +5,7 @@ public enum ContractActionType {
     tips,
     overtime,
     overtimeWork,
+    tipsWork,
     all;
 
     public String getName() {
@@ -13,6 +14,9 @@ public enum ContractActionType {
         }
         if (this == overtimeWork) {
             return "work and overtime";
+        }
+        if (this == tipsWork) {
+            return "work and tips";
         }
         return this.name();
     }

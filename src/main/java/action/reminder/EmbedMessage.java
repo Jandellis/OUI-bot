@@ -4,7 +4,9 @@ import action.Action;
 import action.FranchiseStat;
 import action.GiveawayAdd;
 import action.Karen;
+import action.Left;
 import action.RushHour;
+import action.Welcome;
 import action.reminder.model.Profile;
 import action.reminder.model.Reminder;
 import action.sm.UpdateAlerts;
@@ -99,6 +101,14 @@ public class EmbedMessage extends Action {
         RushHour rushHour = new RushHour();
         rushHour.action(gateway, client);
         embedActions.add(rushHour);
+
+        Welcome welcome = new Welcome();
+        welcome.action(gateway, client);
+        embedActions.add(welcome);
+
+        Left left = new Left();
+        left.action(gateway, client);
+        embedActions.add(left);
 
     }
 

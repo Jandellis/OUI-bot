@@ -58,6 +58,8 @@ public abstract class Action {
     //    String defaultReact = "\uD83D\uDC4B";
     protected String defaultReact = "<a:cylon:1014777339114168340>";
 
+    String tacoBot = "490707751832649738";
+
     protected static final Logger logger = LogManager.getLogger("ouiBot");
 //    private ScheduledExecutorService executorService = Executors.newScheduledThreadPool(1);
 

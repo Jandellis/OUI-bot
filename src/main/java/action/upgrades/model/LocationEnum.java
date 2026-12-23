@@ -24,7 +24,7 @@ public enum LocationEnum {
     cantina("cantina", 7, "\uD83C\uDF35"),
     resort("resort", 8, "\uD83C\uDFD4\uFE0F"),
     hq("hq", 0, "\uD83C\uDFDB"),
-    popup("popup", 9, "🎃"),
+    popup("popup", 9, "❄"),
     event("event", 0, "\uD83C\uDF9F"),
     franchise("franchise", 0, "\uD83C\uDFE2");
 
@@ -69,7 +69,8 @@ public enum LocationEnum {
                 || name.toLowerCase().contains("music")
                 || name.toLowerCase().contains("festival")
                 || name.toLowerCase().contains("carnival")
-                || name.toLowerCase().contains("halloween") ) {
+                || name.toLowerCase().contains("halloween")
+                || name.toLowerCase().contains("winter") ) {
             return popup;
         }
         if (name.equalsIgnoreCase("ca") ) {

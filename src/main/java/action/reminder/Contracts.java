@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
+@Deprecated
 public class Contracts extends Action  {
 
     String tacoBot = "490707751832649738";
@@ -78,17 +78,21 @@ public class Contracts extends Action  {
                         if (contract.isContractType(ContractType.OVERTIME_SPECIALIST) || contract.isContractType(ContractType.VIP_OVERTIME)) {
                             overtime = true;
                         }
-                        if (contract.isContractType(ContractType.SHIFT_SPECIALIST) || contract.isContractType(ContractType.VIP_CATERING)) {
+                        if (contract.isContractType(ContractType.SHIFT_SPECIALIST) || contract.isContractType(ContractType.VIP_CATERING) || contract.isContractType(ContractType.EXPRESS_CATERING)) {
                             work = true;
                         }
                         if (contract.isContractType(ContractType.SERVICE_SPECIALIST) || contract.isContractType(ContractType.VIP_SERVICE)) {
                             tips = true;
                         }
-                        if (contract.isContractType(ContractType.DOUBLE_TIME_SPECIALIST)) {
+                        if (contract.isContractType(ContractType.DOUBLE_TIME_SPECIALIST) || contract.isContractType(ContractType.DOUBLE_SHIFT) ) {
                             work = true;
                             overtime = true;
                         }
-                        if (contract.isContractType(ContractType.CORPORATE_RESTRUCTURING)) {
+                        if (contract.isContractType(ContractType.FRONT_OF_HOUSE_SPECIALIST)) {
+                            work = true;
+                            tips = true;
+                        }
+                        if (contract.isContractType(ContractType.CORPORATE_RESTRUCTURING) || contract.isContractType(ContractType.SERVICE_RESTRUCTURING)) {
                             work = true;
                             overtime = true;
                             tips = true;
@@ -109,7 +113,7 @@ public class Contracts extends Action  {
                         }
 
 
-                        if (contract.isContractType(ContractType.CORPORATE_RESTRUCTURING) || contract.isContractType(ContractType.VIP) || contract.isContractType(ContractType.DOUBLE_TIME_SPECIALIST)) {
+                        if (contract.isContractType(ContractType.RESTRUCTURING) || contract.isContractType(ContractType.VIP) || contract.isContractType(ContractType.DOUBLE_TIME_SPECIALIST) ||  contract.isContractType(ContractType.FRONT_OF_HOUSE_SPECIALIST) ) {
 
                             if (profile.getOvertimeIncome() > 1 && profile.getWorkIncome() > 1 && profile.getTipsIncome() > 1) {
                                 ContractEstimate sleep = minutesToCompleteEarningsGoal(profile,
@@ -139,6 +143,9 @@ public class Contracts extends Action  {
                                         break;
                                     case overtimeWork:
                                         extra = " (" + sleep.getOvertime() + " overtime, " + sleep.getWork() + " work)";
+                                        break;
+                                    case tipsWork:
+                                        extra = " (" + sleep.getWork() + " work, "+ sleep.getTips() + " tips)";
                                         break;
                                 }
                                 String people = " you ";
@@ -245,14 +252,19 @@ public class Contracts extends Action  {
     protected Mono<Object> doUpdateEvent(MessageUpdateEvent reactionAddEvent) {
     //
         /**
-         * Double Time Specialist - work and ot
-         * VIP Service - tips
-         * VIP Catering - work
-         * VIP Overtime - ot
-         * Service Specialist - tips
-         * Shift Specialist - work
-         * Overtime Specialist - ot
-         * Corporate Restructuring - work, ot, tips
+         * Double Time Specialist - work and ot - earn $x
+         * VIP Service - tips - earn $x
+         * VIP Catering - work - earn $x
+         * VIP Overtime - ot - earn $x
+         * Service Specialist - tips - do x
+         * Shift Specialist - work - do x
+         * Overtime Specialist - ot - do x
+         * Corporate Restructuring - work, ot, tips - earn $x
+         *
+         * Service Restructuring - work, ot, tips - earn $x
+         * Front-of-House Specialist - tips, work - earn $x
+         * Express Catering - work - do x
+         * Double Shift - work, ot - do x
          *
          *
          *
@@ -277,7 +289,11 @@ public class Contracts extends Action  {
                 ContractMessage contractMessage = ReminderUtils.loadContractMessage(message.getId().asString());
 
 
-                if (contractTypeCheck(freshMessage, ContractType.CORPORATE_RESTRUCTURING) || contractTypeCheck(freshMessage, ContractType.VIP) || contractTypeCheck(freshMessage, ContractType.SPECIALIST)){
+                if (contractTypeCheck(freshMessage, ContractType.RESTRUCTURING)
+                        || contractTypeCheck(freshMessage, ContractType.VIP)
+                        || contractTypeCheck(freshMessage, ContractType.SPECIALIST)
+                        || contractTypeCheck(freshMessage, ContractType.DOUBLE_SHIFT)
+                        || contractTypeCheck(freshMessage, ContractType.EXPRESS)){
 
                     // if buttons in it are disabled, need to ingore the message
 
@@ -395,14 +411,6 @@ public class Contracts extends Action  {
                     }
                     ReminderUtils.insertContract(contract, true);
 
-
-    //                message.getChannel().flatMap(channel ->
-    //                        channel.getMessageById(Snowflake.of(contractMessage.getCylonId()))
-    //                                .flatMap(msg -> msg.edit(MessageEditSpec.builder()
-    //                                        .addEmbed(embed.build())
-    //                                        .build()))
-    //                ).block();
-
                 }
 
             } catch (Exception e) {
@@ -422,7 +430,7 @@ public class Contracts extends Action  {
         if (actionType == null) {
             if (contract.getObjective().contains("from work and overtime")) {
                 actionType = ContractActionType.overtimeWork;
-            } else if (contract.getObjective().contains("from work")) {
+            } else if (contract.getObjective().contains("from work") || contract.getObjective().contains("work shifts")) {
                 actionType = ContractActionType.work;
             } else if (contract.getObjective().contains("from tips")) {
                 actionType = ContractActionType.tips;
@@ -433,10 +441,10 @@ public class Contracts extends Action  {
             }
         }
 
-        if (actionType == null) {
-            logger.info("getContractEstimate - could not determine action type for contract: {}", contract.getName());
-            return "";
-        }
+//        if (actionType == null) {
+//            logger.info("getContractEstimate - could not determine action type for contract: {}", contract.getName());
+//            return "";
+//        }
 
         switch (contractType) {
             case SERVICE_SPECIALIST:
@@ -444,10 +452,16 @@ public class Contracts extends Action  {
             case OVERTIME_SPECIALIST:
                 return overtimeContracts(contract, profile, message, flexStats);
             case SHIFT_SPECIALIST:
+            case EXPRESS_CATERING:
                 return workContracts(contract, profile, message, flexStats);
             case DOUBLE_TIME_SPECIALIST:
                 return doubleTimeContracts(contract, profile, message, flexStats);
+            case DOUBLE_SHIFT:
+                return workOvertimeContracts(contract, profile, message, flexStats);
+            case FRONT_OF_HOUSE_SPECIALIST:
+                return tipsWorkContracts(contract, profile, message, flexStats);
             case CORPORATE_RESTRUCTURING:
+            case SERVICE_RESTRUCTURING:
                 return restructuringContract(contract, profile, message, flexStats);
             case VIP_SERVICE:
                 return tipsVIPContracts(contract, profile, message, flexStats);
@@ -666,6 +680,9 @@ public class Contracts extends Action  {
     public String doubleTimeContracts(Contract contract, Profile profile, Message message, List<FlexStats> flexStats) {
         return incomeContracts(contract, profile, message, ContractActionType.overtimeWork, flexStats);//"work, tips and overtime");
     }
+    public String tipsWorkContracts(Contract contract, Profile profile, Message message, List<FlexStats> flexStats) {
+        return incomeContracts(contract, profile, message, ContractActionType.tipsWork, flexStats);//"work, tips and overtime");
+    }
 
     public String incomeContracts(Contract contract, Profile profile, Message message, ContractActionType type, List<FlexStats> flexStats) {
 
@@ -712,39 +729,6 @@ public class Contracts extends Action  {
         ReminderTimes flexReminderTimes = yourGrindReminderEstimate(flexStats, reminderTimes);
         ContractEstimate flexSleep = minutesToCompleteEarningsGoal(profile, contract, flexReminderTimes, work, overtime, tips, false);
         flex = flexSleep.getMin();
-//        switch (type) {
-//            case work:
-//                flex = yourGrind(flexStats, contract, type, sleep.getWork());
-//                break;
-//            case overtime:
-//                flex = yourGrind(flexStats, contract, type, sleep.getOvertime());
-//                break;
-//            case tips:
-//                flex = yourGrind(flexStats, contract, type, sleep.getTips());
-//                break;
-//            case all:
-//                // work out how many work/ot/tips they normlly do in a week
-//                // then work out how long between work/ot/tips
-//                // pass that in as the reminder times into minutesToCompleteEarningsGoal
-////                flex = yourGrind(flexStats, contract, ContractActionType.work, sleep.getWork());
-////
-////                length = yourGrind(flexStats, contract, ContractActionType.tips, sleep.getTips());
-////                if (length > flex)
-////                    flex = length;
-////                length = yourGrind(flexStats, contract, ContractActionType.overtime, sleep.getOvertime());
-////                if (length > flex)
-////                    flex = length;
-////                break;
-//            case overtimeWork:
-//                ReminderTimes flexReminderTimes = yourGrindReminderEstimate(flexStats, reminderTimes);
-//                ContractEstimate sleep2 = minutesToCompleteEarningsGoal(profile, contract, flexReminderTimes, work, overtime, tips, false);
-//                flex = sleep2.getMin();
-////                flex = yourGrind(flexStats, contract, ContractActionType.work, sleep.getWork());
-////
-////                length = yourGrind(flexStats, contract, ContractActionType.overtime, sleep.getOvertime());
-////                if (length > flex)
-////                    flex = length;
-//        }
 
         String extra = "";
         switch (contract.getActionType()) {
@@ -762,6 +746,9 @@ public class Contracts extends Action  {
                 break;
             case overtimeWork:
                 extra = " (" + sleep.getOvertime() + " overtime, " + sleep.getWork() + " work)";
+                break;
+            case tipsWork:
+                extra = " (" + sleep.getWork() + " work, "+ sleep.getTips() + " tips)";
                 break;
         }
 
@@ -805,6 +792,14 @@ public class Contracts extends Action  {
         int sleep = 0;
         sleep = profile.getStatus().getWork();
         return grindXContract(contract, profile, message, sleep, ContractActionType.work, false, flexStats);
+    }
+    public String workOvertimeContracts(Contract contract, Profile profile, Message message, List<FlexStats> flexStats) {
+        int sleepWork = 0;
+        sleepWork = profile.getStatus().getWork();
+        int sleepOt = 0;
+        sleepOt = profile.getStatus().getOt();
+        // dosnt work correctly
+        return grindXContract(contract, profile, message, sleepWork, ContractActionType.overtimeWork, false, flexStats);
     }
 
     public String overtimeContracts(Contract contract, Profile profile, Message message, List<FlexStats> flexStats) {
@@ -1132,7 +1127,6 @@ public class Contracts extends Action  {
     }
 
     public void parseParticipantsAndRewards(Message message, Contract contract) {
-//        Pattern participantPattern = Pattern.compile("<@(\\d+)>.*?`(\\d+)`.*?\\(`(\\d+)%`\\)");
         Pattern participantPattern = Pattern.compile("<@(\\d+)>.*?`\\$?([\\d,]+)`.*?\\(`(\\d+)%`\\)");
         Pattern rewardItemPattern = Pattern.compile("[🎫🎟️💰⏰🎖️]\\s*[^,\n]+");
         Pattern repPattern = Pattern.compile("\\+(\\d+)\\s+Rep(?:utation)?");
@@ -1197,9 +1191,6 @@ public class Contracts extends Action  {
         List<String[]> participants = contract.getParticipants();
         List<String> rewards = contract.getRewardList();
 
-//        if (participants.isEmpty() || rewards.isEmpty() || participants.size() == 1) {
-//            return "";
-//        }
 
         StringBuilder builder = new StringBuilder();
 
@@ -1217,17 +1208,6 @@ public class Contracts extends Action  {
 
 
             for (String reward : rewards) {
-                // try to extract quantity and item name
-//                Matcher m = Pattern.compile("([^\\d]*)(\\d+)(.*)").matcher(reward.trim());
-//                if (m.find()) {
-//                    String prefix = m.group(1).trim();
-//                    int quantity = Integer.parseInt(m.group(2));
-//                    String suffix = m.group(3).trim();
-//                    double split = quantity * (percent / 100.0);
-//                    builder.append(" - ").append(prefix).append(" ").append(String.format("%.1f", split)).append(" ").append(suffix).append("\n");
-//                } else {
-//                    builder.append(" - ").append(reward).append("\n");
-//                }
 
                 Matcher m = Pattern.compile("([^\\d$]*)(\\$?[\\d,]+)(.*)").matcher(reward.trim());
                 if (m.find()) {
@@ -1243,7 +1223,6 @@ public class Contracts extends Action  {
                 }
             }
 
-//            int repSplit = (int) Math.floor(contract.getRep() * (percent / 100.0));
             double repSplit = contract.getRep() * (percent / 100.0);
             builder.append(" - ⭐ +").append(String.format("%.1f", repSplit)).append(" Reputation\n");
             builder.append("\n");

@@ -91,6 +91,8 @@ public class SpeedJar extends Action {
                                         create(message.getTimestamp());
                                         return channel.createMessage("<@&" + speedJarPing + "> starting now!");
                                     });
+                                } else {
+                                    logger.info("Speed Jar already started!");
                                 }
                             } else {
                                 SpeedJarDetails details = SpeedJarDetails.getSpeedJarDetails(message.getChannelId().asString());
@@ -105,6 +107,8 @@ public class SpeedJar extends Action {
                                             return channel.createMessage("Question number " + details.getMessages());
                                         });
                                     }
+                                } else {
+                                    logger.info("Speed Jar already started!");
                                 }
                             }
                         }

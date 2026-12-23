@@ -2,19 +2,22 @@ package action;
 
 import action.export.ExportUtils;
 import action.export.model.WarningData;
+import action.reminder.EmbedAction;
 import discord4j.common.util.Snowflake;
 import discord4j.core.event.domain.guild.MemberJoinEvent;
 import discord4j.core.object.entity.Member;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.emoji.Emoji;
+import discord4j.discordjson.json.EmbedData;
 import discord4j.rest.http.client.ClientException;
 import reactor.core.publisher.Mono;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
-public class Welcome extends Action {
+public class Welcome extends Action implements EmbedAction {
 
 
     String guildId;
@@ -47,45 +50,22 @@ public class Welcome extends Action {
             //watch for new users
 
             if (message.getChannelId().asString().equals(log)) {
-                if (message.getContent().contains(param) || message.getContent().contains("joined the franchise.")) {
-//                    logger.info("Member joined");
-//
-//                    String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
-//
-//                    try {
-//                        joined(message, memberId);
-//                    } catch (Exception ignored) {
-//                        logger.info("user has dms closed");
-//                    }
-//                    try {
-//                        client.getGuildById(Snowflake.of(guildId)).addMemberRole(
-//                                Snowflake.of(memberId),
-//                                Snowflake.of(giveawayRole),
-//                                "Add Giveaway role").block();
-//
-//                    } catch (ClientException e) {
-//                        //member left the server
-//                        logger.info("user left the server " + memberId);
-//
-//                    }
-//                    LocalDateTime now = LocalDateTime.now().plusDays(4);
-//                    ExportUtils.updateWarningData(memberId + "", Timestamp.valueOf(now));
-//
-//                    ExportUtils.addMember("oui");
-                    // 3 is the 2nd id in the message as the ids have `` around it
-
-                    if (memberJoined(message, 3) == false) {
-
-                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
-                        ExportUtils.addTemp(memberId);
-                    }
-                }
                 if (message.getContent().contains("Application from")) {
                     if (memberJoined(message, 1) == false) {
 
                         String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
                         ExportUtils.addTemp(memberId);
                     }
+                    return Mono.empty();
+                }
+                if (message.getContent().contains(param) || message.getContent().contains("joined the franchise.")) {
+                    // 3 is the 2nd id in the message as the ids have `` around it
+                    if (memberJoined(message, 3) == false) {
+
+                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
+                        ExportUtils.addTemp(memberId);
+                    }
+                    return Mono.empty();
                 }
             }
 
@@ -349,5 +329,17 @@ public class Welcome extends Action {
         if (message != null) {
             message.addReaction(Emoji.unicode("\uD83D\uDC4D")).block();
         }
+    }
+
+    @Override
+    public Mono<Object> handleEmbedAction(Message message, List<EmbedData> embedData) {
+        if (message.getData().author().id().asString().equals(tacoBot)) {
+            if ( embedData.get(0).title().toOptional().isPresent() &&
+                    embedData.get(0).title().get().contains("Member removed")) {
+
+            }
+
+        }
+        return null;
     }
 }

@@ -185,11 +185,16 @@ public class GiveAWay extends Action {
         Utils.deleteReminder(SystemReminderType.giveaway);
         LocalDateTime now = LocalDateTime.now();
 
+        long roleCheck = Long.parseLong(giveawayRole);
+        if (openGiveaway) {
+            roleCheck = chefRole;
+        }
+
 
         EmbedCreateSpec.Builder embed = EmbedCreateSpec.builder();
         embed.color(Color.SUMMER_SKY);
         embed.title("Daily Giftaway");
-        embed.description("React with " + react + " to enter the giftaway \r\n Must have the role:<@&" + giveawayRole + ">");
+        embed.description("React with " + react + " to enter the giftaway \r\n Must have the role:<@&" + roleCheck + ">");
 
         MessageData msg = client.getChannelById(Snowflake.of(giveawayChannel)).createMessage(embed.build().asRequest()).block();
 
@@ -206,6 +211,7 @@ public class GiveAWay extends Action {
         if (now.getDayOfWeek() == DayOfWeek.THURSDAY) {
             SheetReader reader = new SheetReader();
             try {
+                // need to make sure this matches Thursday, as its 2 days now not 1
                 dmMe(reader.getDutyForTomorrow());
             }catch (Throwable e) {
                 printException(e);

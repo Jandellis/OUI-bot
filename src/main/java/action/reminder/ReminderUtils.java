@@ -36,13 +36,16 @@ public class ReminderUtils {
 
     protected static final Logger logger = LogManager.getLogger("ouiBot");
 
-    static DatabaseUtils databaseUtils = DatabaseUtils.getInstance();
+//    static DatabaseUtils databaseUtils = DatabaseUtils.getInstance();
+    private static DatabaseUtils db() {
+        return DatabaseUtils.getInstance();
+    }
 
 
     public static Reminder addReminder(String name, ReminderType type, Timestamp time, String channel) {
         Reminder reminder = new Reminder(name, type, time, channel);
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM reminder  WHERE name = '" + name + "' AND type='" + type.getName() + "'");
@@ -69,14 +72,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminder;
     }
 
     public static boolean lockReminder(Reminder reminder) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("UPDATE reminder SET locked = true WHERE id = ?");
@@ -88,14 +91,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
 
     public static boolean unlockReminder(Reminder reminder) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("UPDATE reminder SET locked = false WHERE id = ?");
@@ -107,7 +110,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
@@ -115,7 +118,7 @@ public class ReminderUtils {
     public static Reminder addMultipleReminder(String name, ReminderType type, Timestamp time, String channel) {
         Reminder reminder = new Reminder(name, type, time, channel);
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             st.addBatch("insert into reminder (name, type, reminder_time, channel) " +
@@ -123,14 +126,14 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminder;
     }
 
     public static void deleteReminder(String name, ReminderType type) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             Statement st = con.createStatement();
 
@@ -141,13 +144,13 @@ public class ReminderUtils {
             con.close();
 //            con.commit();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
     public static void deleteReminder(Reminder reminder) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             Statement st = con.createStatement();
 
@@ -166,14 +169,14 @@ public class ReminderUtils {
 //            st.executeBatch();
 //            con.commit();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
 
     public static List<Reminder> loadReminder(String id) {
         List<Reminder> reminders = new ArrayList<>();
-        try (Connection con = databaseUtils.getConnection();
+        try (Connection con = db().getConnection();
              PreparedStatement pst = con.prepareStatement("SELECT name, type, reminder_time, channel FROM reminder  WHERE name = '" + id + "' order by reminder_time");
              ResultSet rs = pst.executeQuery()) {
 
@@ -183,7 +186,7 @@ public class ReminderUtils {
             }
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminders;
     }
@@ -191,7 +194,7 @@ public class ReminderUtils {
 
     public static List<Reminder> loadReminder(Reminder rem) {
         List<Reminder> reminders = new ArrayList<>();
-        try (Connection con = databaseUtils.getConnection();
+        try (Connection con = db().getConnection();
              PreparedStatement pst = con.prepareStatement("SELECT name, type, reminder_time, channel FROM reminder  WHERE name = '" + rem.getName() + "' and type = '" + rem.getType().getName() + "'");
              ResultSet rs = pst.executeQuery()) {
 
@@ -201,14 +204,14 @@ public class ReminderUtils {
             }
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminders;
     }
 
     public static List<Reminder> loadReminder(long id) {
         List<Reminder> reminders = new ArrayList<>();
-        try (Connection con = databaseUtils.getConnection();
+        try (Connection con = db().getConnection();
              PreparedStatement pst = con.prepareStatement("SELECT name, type, reminder_time, channel FROM reminder  WHERE id = " + id);
              ResultSet rs = pst.executeQuery()) {
 
@@ -219,7 +222,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminders;
     }
@@ -229,7 +232,7 @@ public class ReminderUtils {
         LocalDateTime now = LocalDateTime.now().plusSeconds(70);
         Timestamp timestamp = Timestamp.valueOf(now);
         try {
-             Connection con = databaseUtils.getConnection();
+             Connection con = db().getConnection();
              PreparedStatement pst = con.prepareStatement("SELECT name, type, reminder_time, channel, id FROM reminder where reminder_time < ?");
              pst.setTimestamp(1, timestamp);
              ResultSet rs = pst.executeQuery();
@@ -242,7 +245,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminders;
     }
@@ -253,7 +256,7 @@ public class ReminderUtils {
         LocalDateTime now = LocalDateTime.now().plusSeconds(70);
         Timestamp timestamp = Timestamp.valueOf(now);
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("SELECT name, type, reminder_time, channel, id FROM reminder where reminder_time < ? and (locked = false or locked is null)");
             pst.setTimestamp(1, timestamp);
 
@@ -268,7 +271,7 @@ public class ReminderUtils {
 
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return reminders;
     }
@@ -277,7 +280,7 @@ public class ReminderUtils {
     public static boolean addProfile(String name, String shack, Status status, String username) {
         Boolean newProfile = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -310,7 +313,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return newProfile;
     }
@@ -318,7 +321,7 @@ public class ReminderUtils {
     public static boolean enableProfile(String name, boolean enable) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -332,7 +335,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -341,7 +344,7 @@ public class ReminderUtils {
     public static boolean setDepth(String name, int depth) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -355,7 +358,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -363,7 +366,7 @@ public class ReminderUtils {
     public static boolean setUpgrade(String name, int depth) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -377,14 +380,14 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
 
     public static void addReact(String name, String react) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -397,12 +400,12 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
     public static void addRushHour(String name, Timestamp rushHourEnd) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -421,12 +424,12 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
     public static void ignoreRushHour(String name, Timestamp rushHourEnd) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -445,13 +448,13 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
     public static void deleteReact(String name) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -464,13 +467,13 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
     public static void addMessage(String name, String message) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = ?");
@@ -490,7 +493,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
@@ -498,7 +501,7 @@ public class ReminderUtils {
     public static Profile loadProfileByName(String shack) {
         Profile profile = null;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT name, shack_name, status, enabled, react, message, depth, upgrade, sleep_Start, sleep_End, dm_reminder, ignored_hidden, dnd, username, rush_hour_end, rush_hour_ignore, work_income, tips_income, overtime_income, large_reminder " +
@@ -531,14 +534,14 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return profile;
     }
 
     public static void deleteProfile(String name) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             Statement st = con.createStatement();
 
@@ -549,14 +552,14 @@ public class ReminderUtils {
             con.close();
 //            con.commit();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
 
     public static Profile loadProfileById(String id) {
         Profile profile = null;
-        try (Connection con = databaseUtils.getConnection();
+        try (Connection con = db().getConnection();
              PreparedStatement pst = con.prepareStatement("SELECT name, shack_name, status, enabled, react, message, depth, upgrade, sleep_Start, sleep_End, dm_reminder, ignored_hidden, dnd, username, rush_hour_end, rush_hour_ignore, work_income, tips_income, overtime_income, large_reminder   " +
                      "FROM profile  WHERE name = '" + id + "'");
              ResultSet rs = pst.executeQuery()) {
@@ -585,7 +588,7 @@ public class ReminderUtils {
             }
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return profile;
     }
@@ -594,7 +597,7 @@ public class ReminderUtils {
     public static Profile loadProfileByUserName(String username) {
         Profile profile = null;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT name, shack_name, status, enabled, react, message, depth, upgrade, sleep_Start, sleep_End, dm_reminder, ignored_hidden, dnd, username, rush_hour_end, rush_hour_ignore, work_income, tips_income, overtime_income, large_reminder   " +
@@ -627,14 +630,14 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return profile;
     }
 
     public static boolean updatesWorkIncome(String id, int income) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE profile SET work_income = ? WHERE name = ?");
             pst.setInt(1, income);
             pst.setString(2, id);
@@ -645,7 +648,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
@@ -653,7 +656,7 @@ public class ReminderUtils {
 
     public static boolean updatesTipsIncome(String id, int income) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE profile SET tips_income = ? WHERE name = ?");
             pst.setInt(1, income);
             pst.setString(2, id);
@@ -664,7 +667,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
@@ -672,7 +675,7 @@ public class ReminderUtils {
 
     public static boolean updatesOvertimeIncome(String id, int income) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE profile SET overtime_income = ? WHERE name = ?");
             pst.setInt(1, income);
             pst.setString(2, id);
@@ -683,14 +686,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
 
     public static boolean updateLargeReminders(String id, boolean large) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE profile SET large_reminder = ? WHERE name = ?");
             pst.setBoolean(1, large);
             pst.setString(2, id);
@@ -701,14 +704,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
 
     public static boolean updateStatsWork(String id) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE user_stats SET work = work + 1 WHERE name = ?");
             pst.setString(1, id);
             int rs = pst.executeUpdate();
@@ -718,14 +721,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
 
     public static boolean updateStatsTips(String id) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE user_stats SET tips = tips + 1 WHERE name = ?");
             pst.setString(1, id);
             int rs = pst.executeUpdate();
@@ -735,14 +738,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
 
     public static boolean updateStatsOvertime(String id) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             PreparedStatement pst = con.prepareStatement("UPDATE user_stats SET overtime = overtime + 1 WHERE name = ?");
             pst.setString(1, id);
             int rs = pst.executeUpdate();
@@ -752,14 +755,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return false;
     }
 
     public static void createStats(String id, int work, int tips, int ot) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             st.addBatch("insert into user_stats (name, work, tips, overtime) " +
@@ -767,14 +770,14 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
     public static List<Stats> loadStats() {
         List<Stats> statsList = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
 
             PreparedStatement pst = con.prepareStatement("select name, work, tips, overtime from user_stats");
@@ -787,7 +790,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
 
         return statsList;
@@ -796,7 +799,7 @@ public class ReminderUtils {
     public static List<Stats> loadTeamStats() {
         List<Stats> statsList = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
 
             PreparedStatement pst = con.prepareStatement("select t.team, sum(u.work), sum(u.tips), sum(u.overtime) " +
@@ -812,7 +815,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
 
         return statsList;
@@ -820,14 +823,14 @@ public class ReminderUtils {
 
     public static void resetStats() {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             st.addBatch("update user_stats set work = 0, tips = 0, overtime = 0");
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
@@ -835,7 +838,7 @@ public class ReminderUtils {
     public static List<Team> loadTeam(String id) {
         List<Team> teams = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
 
             PreparedStatement pst = con.prepareStatement("select name, team, owner, joined from team_stats where name = ?");
@@ -848,7 +851,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
 
         return teams;
@@ -858,7 +861,7 @@ public class ReminderUtils {
     public static List<Team> loadTeamMembers(String teamName) {
         List<Team> teams = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
 
             PreparedStatement pst = con.prepareStatement("select name, team, owner, joined from team_stats where team = ?");
@@ -871,7 +874,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
 
         return teams;
@@ -880,7 +883,7 @@ public class ReminderUtils {
     public static void createTeam(Team team) {
         List<Team> teams = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             String sql = "insert into team_stats (name, team, owner, joined) " +
                     "VALUES (?, ?, ?, ?)";
@@ -893,7 +896,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
@@ -901,7 +904,7 @@ public class ReminderUtils {
     public static void deleteTeam(String name, String teamName) {
         List<Team> teams = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             String sql = "delete from  team_stats where name = ? and team = ?";
             PreparedStatement p = con.prepareStatement(sql);
@@ -911,7 +914,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
@@ -919,7 +922,7 @@ public class ReminderUtils {
     public static boolean setSleepStart(String name, Time sleepStart) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -937,7 +940,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -945,7 +948,7 @@ public class ReminderUtils {
     public static boolean setSleepEnd(String name, Time sleepEnd) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -963,7 +966,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -972,7 +975,7 @@ public class ReminderUtils {
     public static boolean clearSleep(String name) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -989,7 +992,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -998,7 +1001,7 @@ public class ReminderUtils {
     public static boolean toggleDmReminders(String name) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
@@ -1015,7 +1018,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -1023,7 +1026,7 @@ public class ReminderUtils {
     public static boolean toggleIgnoredHidden(String name) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
             ResultSet rs = pst.executeQuery();
@@ -1038,7 +1041,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -1046,7 +1049,7 @@ public class ReminderUtils {
     public static boolean toggleDnd(String name) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
             ResultSet rs = pst.executeQuery();
@@ -1061,14 +1064,14 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
     public static boolean toggleLarge(String name) {
         boolean updated = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM profile  WHERE name = '" + name + "'");
             ResultSet rs = pst.executeQuery();
@@ -1083,7 +1086,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return updated;
     }
@@ -1096,7 +1099,7 @@ public class ReminderUtils {
 
         Boolean newProfile = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             String sql = "insert into profile_stats (name, income, balance, location, import_time) " +
@@ -1112,7 +1115,7 @@ public class ReminderUtils {
             st.executeBatch();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return newProfile;
     }
@@ -1127,7 +1130,7 @@ public class ReminderUtils {
 
             LocalDateTime now = LocalDateTime.now().minusDays(days);
             Timestamp timestamp = Timestamp.valueOf(now);
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             String sql = "SELECT name, income, balance, location, import_time FROM profile_stats  " +
                     "WHERE name = ? " +
                     "and import_time > ? ";
@@ -1158,7 +1161,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return stats;
     }
@@ -1167,7 +1170,7 @@ public class ReminderUtils {
     public static long loadProfileIncome(String id) {
         long value = 0;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             String sql = "SELECT SUM(max_income) " +
                     "FROM (" +
                     "    SELECT MAX(income) as max_income" +
@@ -1185,7 +1188,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return value;
     }
@@ -1193,7 +1196,7 @@ public class ReminderUtils {
     public static List<LocationEnum> loadLocations(String id) {
         List<LocationEnum> locations = new ArrayList<>();
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             String sql = "SELECT location FROM profile_stats  " +
                     "WHERE name = ? " +
                     " group by location";
@@ -1208,7 +1211,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return locations;
     }
@@ -1225,7 +1228,7 @@ public class ReminderUtils {
             LocalDateTime start = end.minusDays(days);
             Timestamp endStamp = Timestamp.valueOf(end);
             Timestamp startStamp = Timestamp.valueOf(start);
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             String sql = "SELECT export_time, name, shack_name, shifts, tips, donations, votes, overtime FROM member_data  " +
                     "WHERE export_time > ? " +
                     "and export_time < ? ";
@@ -1264,7 +1267,7 @@ public class ReminderUtils {
 
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return stats;
     }
@@ -1274,7 +1277,7 @@ public class ReminderUtils {
         addWinner(name, Timestamp.from(Instant.now()));
 
 //        try {
-//            Connection con = databaseUtils.getConnection();
+//            Connection con = db().getConnection();
 //            Statement st = con.createStatement();
 //
 //            PreparedStatement pst = con.prepareStatement("SELECT id FROM giveaway_winner  WHERE name = '" + name + "'");
@@ -1297,7 +1300,7 @@ public class ReminderUtils {
 //            }
 //            st.executeBatch();
 //        } catch (SQLException ex) {
-//            databaseUtils.printException(ex);
+//            db().printException(ex);
 //        }
     }
 
@@ -1305,7 +1308,7 @@ public class ReminderUtils {
     public static void addWinner(String name, Timestamp time) {
 
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM giveaway_winner  WHERE name = '" + name + "'");
@@ -1337,7 +1340,7 @@ public class ReminderUtils {
             con.close();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
@@ -1345,7 +1348,7 @@ public class ReminderUtils {
         List<GiveawayWinner> winers = new ArrayList<>();
 
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT name, wins, last_win FROM giveaway_winner Order by wins DESC");
@@ -1358,7 +1361,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return winers;
     }
@@ -1373,7 +1376,7 @@ public class ReminderUtils {
         List<GiveawayLog> winers = new ArrayList<>();
 
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             LocalDateTime now = LocalDateTime.now().minusDays(days);
             Timestamp nowStamp = Timestamp.valueOf(now);
 
@@ -1388,7 +1391,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return winers;
     }
@@ -1396,7 +1399,7 @@ public class ReminderUtils {
 
     public static ReminderSettings loadReminderSettings(String name) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
             Statement st = con.createStatement();
 
             PreparedStatement pst = con.prepareStatement("SELECT name, tip, work, grind, overtime, vote, daily, clean, boost, work_modifier, overtime_modifier, tips_modifier FROM reminder_settings " +
@@ -1423,7 +1426,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return null;
     }
@@ -1432,7 +1435,7 @@ public class ReminderUtils {
     public static boolean updateReminderSettings(ReminderSettings reminderSettings) {
         Boolean newProfile = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM reminder_settings  WHERE name = ?");
             pst.setString(1, reminderSettings.getName());
@@ -1478,7 +1481,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return newProfile;
     }
@@ -1489,7 +1492,7 @@ public class ReminderUtils {
     public static boolean createTeamEvent(TeamEvent teamEvent) {
         Boolean newProfile = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT id FROM team_event  WHERE id1 = ?");
             pst.setString(1, teamEvent.getId1());
@@ -1522,7 +1525,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return newProfile;
     }
@@ -1531,7 +1534,7 @@ public class ReminderUtils {
     public static TeamEvent loadTeamEvent(String id) {
         Boolean newProfile = false;
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT reminder, id1, id2, id3, id4 " +
                     "FROM team_event  WHERE id1 = ? or id2 = ? or id3 = ? or id4 = ?");
@@ -1551,7 +1554,7 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return null;
     }
@@ -1562,7 +1565,7 @@ public class ReminderUtils {
 
     public static void createContractMessage(String taco, String cylon) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
                 String sql = "insert into contract_msg (taco_id, cylon_id) " +
                         "VALUES (?,?)";
                 PreparedStatement p = con.prepareStatement(sql);
@@ -1571,14 +1574,14 @@ public class ReminderUtils {
                 p.execute();
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 
 
     public static ContractMessage loadContractMessage(String tacoId) {
         try {
-            Connection con = databaseUtils.getConnection();
+            Connection con = db().getConnection();
 
             PreparedStatement pst = con.prepareStatement("SELECT taco_id, cylon_id " +
                     "FROM contract_msg  WHERE taco_id = ? ");
@@ -1594,13 +1597,13 @@ public class ReminderUtils {
             }
             con.close();
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
         return null;
     }
 
     public static void insertContract(Contract contract, boolean detailed) {
-        try (Connection con = databaseUtils.getConnection();
+        try (Connection con = db().getConnection();
              PreparedStatement p = con.prepareStatement(
                      "INSERT INTO contract (name, rewards, total, rep, objective, objective_type, " +
                              "work_cooldown, work_buff, tips_cooldown, tips_buff, ot_cooldown, ot_buff, detailed) " +
@@ -1622,7 +1625,7 @@ public class ReminderUtils {
             p.execute();
 
         } catch (SQLException ex) {
-            databaseUtils.printException(ex);
+            db().printException(ex);
         }
     }
 }

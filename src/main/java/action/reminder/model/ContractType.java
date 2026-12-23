@@ -7,10 +7,17 @@ public enum ContractType {
     VIP_OVERTIME("VIP Overtime", ContractActionType.overtime),
     VIP("VIP", null),
     SERVICE_SPECIALIST("Service Specialist", ContractActionType.tips),
+    FRONT_OF_HOUSE_SPECIALIST("Front-of-House Specialist", ContractActionType.tipsWork),
     SHIFT_SPECIALIST("Shift Specialist", ContractActionType.work),
     OVERTIME_SPECIALIST("Overtime Specialist", ContractActionType.overtime),
     SPECIALIST("Specialist", null),
     CORPORATE_RESTRUCTURING("Corporate Restructuring", ContractActionType.all),
+    SERVICE_RESTRUCTURING("Service Restructuring", ContractActionType.all),
+    RESTRUCTURING("Restructuring", null),
+    DOUBLE_SHIFT("Double Shift", ContractActionType.overtimeWork),
+    EXPRESS_CATERING("Express Catering", ContractActionType.work),
+    //expect more of these to be added??
+    EXPRESS("Express", null),
     POP_UP("Pop up rewards", ContractActionType.all),
     CATERING_CONTRACTS("Catering Contracts", null),
     ACTIVE_CONTRACT("Active Contract", null),
@@ -40,6 +47,9 @@ public enum ContractType {
         }
         if (name.contains(CORPORATE_RESTRUCTURING.getName())) {
             return CORPORATE_RESTRUCTURING;
+        }
+        if (name.contains(SERVICE_RESTRUCTURING.getName())) {
+            return SERVICE_RESTRUCTURING;
         }
         return UNKNOWN;
     }
