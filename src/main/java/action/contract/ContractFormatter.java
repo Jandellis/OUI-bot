@@ -14,11 +14,19 @@ import java.util.regex.Pattern;
 /** Turns contract numbers into the text shown in embeds. */
 final class ContractFormatter {
 
+    // "💰 $1,000"  ->  "💰 ", "$1,000", ""
+    // "🎫 2 Coupons"  ->  "🎫 ", "2", " Coupons"
     private static final Pattern REWARD_QUANTITY = Pattern.compile("([^\\d$]*)(\\$?[\\d,]+)(.*)");
 
+    /**
+     * Not instantiable: every method is static.
+     */
     private ContractFormatter() {
     }
 
+    /**
+     * Formats minutes as "1d 2h 3m", "2h 3m" or "3m".
+     */
     static String duration(int minutes) {
         if (minutes >= 1440) {
             return (minutes / 1440) + "d " + (minutes % 1440 / 60) + "h " + (minutes % 60) + "m";
@@ -29,6 +37,9 @@ final class ContractFormatter {
         return minutes + "m";
     }
 
+    /**
+     * Formats how many of each action are needed, e.g. " (2 overtime, 5 work)".
+     */
     static String actionCounts(ContractActionType type, ContractEstimate e) {
         switch (type) {
             case tips:
@@ -57,6 +68,10 @@ final class ContractFormatter {
         return " (" + String.format("%.1f", rate) + " rep/hr)";
     }
 
+    /**
+     * Builds the "Boost" field: the extra daily income the contract's buffs give, both at the
+     * player's usual activity and with no missed cooldowns.
+     */
     static String boost(long historical, double historicalPercent, long max, double maxPercent) {
         return String.format(
                 " - Grind based on your history `$%,d` or **%.1f%%** %s\n"
@@ -65,12 +80,19 @@ final class ContractFormatter {
                 max, maxPercent, trend(maxPercent));
     }
 
+    /**
+     * Returns "increase" or "decrease" with the matching animated emote.
+     */
     private static String trend(double change) {
         return change < 0
                 ? "decrease <a:down:1015020716929851453>"
                 : "increase <a:up:1015020767244714004>";
     }
 
+    /**
+     * Lists each reward with its cash value (approximate for non-cash rewards). Lunch rush
+     * values need the player's income from the database.
+     */
     static String rewardValues(Iterable<Reward> rewards, Profile profile) {
         StringBuilder text = new StringBuilder();
         for (Reward reward : rewards) {
@@ -100,6 +122,9 @@ final class ContractFormatter {
         return text.toString();
     }
 
+    /**
+     * Lists each participant's share of the rewards and reputation, by their percentage.
+     */
     static String participantShares(Contract contract) {
         StringBuilder text = new StringBuilder();
         for (String[] participant : contract.getParticipants()) {
@@ -117,6 +142,9 @@ final class ContractFormatter {
         return text.toString();
     }
 
+    /**
+     * Appends one participant's share of a single reward. Lines without a number are skipped.
+     */
     private static void appendShare(StringBuilder text, String reward, int percent) {
         Matcher m = REWARD_QUANTITY.matcher(reward.trim());
         if (!m.find()) {

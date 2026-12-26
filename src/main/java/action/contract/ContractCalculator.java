@@ -18,9 +18,15 @@ final class ContractCalculator {
     private static final int MINUTES_PER_DAY = 24 * 60;
     private static final int MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
 
+    /**
+     * Not instantiable: every method is static.
+     */
     private ContractCalculator() {
     }
 
+    /**
+     * Returns the player's work, tips and overtime cooldowns from their profile status.
+     */
     static ReminderTimes reminderTimes(Profile profile) {
         ReminderTimes times = new ReminderTimes();
         times.setWork(profile.getStatus().getWork());
@@ -29,7 +35,10 @@ final class ContractCalculator {
         return times;
     }
 
-    /** Cooldowns replaced by the average gap between actions over the player's history. */
+    /**
+     * Returns cooldowns based on how often the player actually acted over the given history
+     * (a week divided by the action count). Keeps the profile cooldown where there's no activity.
+     */
     static ReminderTimes historicalReminderTimes(Profile profile, List<FlexStats> stats) {
         ReminderTimes times = reminderTimes(profile);
         if (stats.isEmpty()) {
@@ -47,7 +56,11 @@ final class ContractCalculator {
         return times;
     }
 
-    /** Steady-rate estimate for the whole contract total (used for offers). */
+    /**
+     * Estimates the time to earn the remaining amount (total minus progress) at a steady income
+     * rate, with cooldown and payout buffs applied. Also returns roughly how many of each action that
+     * takes. Ignores any cooldown currently running. Returns 14 days if there's no income.
+     */
     static ContractEstimate estimateFromStart(Profile profile, Contract contract, ReminderTimes times,
                                               boolean work, boolean overtime, boolean tips) {
         double workCooldown = times.getWork() * contract.getWorkCoolDown();
@@ -73,7 +86,11 @@ final class ContractCalculator {
         return estimate;
     }
 
-    /** Second-by-second simulation of the remaining amount, starting from current cooldowns. */
+    /**
+     * Simulates the grind one second at a time, first waiting out any cooldowns currently running
+     * (loaded from the reminders table), until the remaining amount is earned or 14 days pass.
+     * Returns the minutes taken and the number of each action.
+     */
     static ContractEstimate estimateRemaining(Profile profile, Contract contract, ReminderTimes times,
                                               boolean work, boolean overtime, boolean tips) {
         ContractEstimate estimate = new ContractEstimate();
@@ -135,7 +152,10 @@ final class ContractCalculator {
         return estimate;
     }
 
-    /** Minutes to do {@code count} actions at the player's historical rate, or -1 if unknown. */
+    /**
+     * Estimates the minutes needed to do {@code count} actions at the player's average daily rate.
+     * Returns -1 if there's no history, no activity or an unsupported action type.
+     */
     static int historicalMinutes(List<FlexStats> stats, Contract contract, ContractActionType type, int count) {
         if (stats.isEmpty()) {
             return -1;
@@ -163,7 +183,9 @@ final class ContractCalculator {
         return perDay > 0 ? (int) Math.round((double) count / perDay * MINUTES_PER_DAY) : -1;
     }
 
-    /** Income for one day with no missed cooldowns. */
+    /**
+     * Income for one day if no cooldown is ever missed, including 24 hourly income payments.
+     */
     static long dailyMaxIncome(Profile profile, Contract contract, long hourIncome) {
         ReminderTimes times = reminderTimes(profile);
         int work = (int) (MINUTES_PER_DAY / (times.getWork() * contract.getWorkCoolDown()));
@@ -172,7 +194,10 @@ final class ContractCalculator {
         return income(profile, contract, work, tips, overtime, hourIncome);
     }
 
-    /** Income for an average day based on history. */
+    /**
+     * Income for one day at the player's average activity, including 24 hourly income payments.
+     * Falls back to {@link #dailyMaxIncome} if there's no history.
+     */
     static long dailyHistoricalIncome(Profile profile, Contract contract, List<FlexStats> stats, long hourIncome) {
         if (stats.isEmpty()) {
             return dailyMaxIncome(profile, contract, hourIncome);
@@ -185,6 +210,9 @@ final class ContractCalculator {
         return income(profile, contract, work, tips, overtime, hourIncome);
     }
 
+    /**
+     * Adds up the buffed income for the given action counts, plus 24 hourly income payments.
+     */
     private static long income(Profile profile, Contract contract, int work, int tips, int overtime, long hourIncome) {
         long total = (long) (profile.getWorkIncome() * contract.getWorkBuff() * work);
         total += (long) (profile.getTipsIncome() * contract.getTipsBuff() * tips);

@@ -12,10 +12,13 @@ import discord4j.discordjson.json.EmbedData;
 import discord4j.rest.http.client.ClientException;
 import reactor.core.publisher.Mono;
 
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Welcome extends Action implements EmbedAction {
 
@@ -29,6 +32,10 @@ public class Welcome extends Action implements EmbedAction {
     Long immunityId;
     Long gifter;
     String giveawayRole;
+
+    // "**New Shack** (<@1572095759292047388>) joined the franchise.\nInvited by <@292839877563908097>"  ->  "1572095759292047388"
+    // **New Shack** (<@1572095759292047388> · `yataba6256_81391`) joined the franchise.
+    private static final Pattern JOINED = Pattern.compile("<@!?(\\d+)>[^)]*\\) joined the franchise");
 
     public Welcome() {
         param = "to the franchise!";
@@ -49,25 +56,25 @@ public class Welcome extends Action implements EmbedAction {
         try {
             //watch for new users
 
-            if (message.getChannelId().asString().equals(log)) {
-                if (message.getContent().contains("Application from")) {
-                    if (memberJoined(message, 1) == false) {
-
-                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
-                        ExportUtils.addTemp(memberId);
-                    }
-                    return Mono.empty();
-                }
-                if (message.getContent().contains(param) || message.getContent().contains("joined the franchise.")) {
-                    // 3 is the 2nd id in the message as the ids have `` around it
-                    if (memberJoined(message, 3) == false) {
-
-                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
-                        ExportUtils.addTemp(memberId);
-                    }
-                    return Mono.empty();
-                }
-            }
+//            if (message.getChannelId().asString().equals(log)) {
+//                if (message.getContent().contains("Application from")) {
+//                    if (memberJoined(message, 1) == false) {
+//
+//                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
+//                        ExportUtils.addTemp(memberId);
+//                    }
+//                    return Mono.empty();
+//                }
+//                if (message.getContent().contains(param) || message.getContent().contains("joined the franchise.")) {
+//                    // 3 is the 2nd id in the message as the ids have `` around it
+//                    if (memberJoined(message, 3) == false) {
+//
+//                        String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
+//                        ExportUtils.addTemp(memberId);
+//                    }
+//                    return Mono.empty();
+//                }
+//            }
 
             //
 
@@ -245,12 +252,12 @@ public class Welcome extends Action implements EmbedAction {
     }
 
 
-    private boolean memberJoined(Message message, int location){
+    private boolean memberJoined(Message message, String memberId){
         boolean inServer = true;
 
         logger.info("Member joined");
 
-        String memberId = message.getContent().split("`")[location].split("]")[0].substring(1);
+//        String memberId = message.getContent().split("`")[location].split("]")[0].substring(1);
 
 
         try {
@@ -274,6 +281,7 @@ public class Welcome extends Action implements EmbedAction {
         ExportUtils.updateWarningData(memberId + "", Timestamp.valueOf(now));
 
         ExportUtils.addMember("oui");
+        ExportUtils.addTemp(memberId);
         return inServer;
     }
 
@@ -333,13 +341,34 @@ public class Welcome extends Action implements EmbedAction {
 
     @Override
     public Mono<Object> handleEmbedAction(Message message, List<EmbedData> embedData) {
-        if (message.getData().author().id().asString().equals(tacoBot)) {
-            if ( embedData.get(0).title().toOptional().isPresent() &&
-                    embedData.get(0).title().get().contains("Member removed")) {
+        try {
+            if (message.getData().author().id().asString().equals(tacoBot)) {
+                if (!embedData.isEmpty()) {
+                    String title = embedData.get(0).title().toOptional().orElse("");
+                    String description = embedData.get(0).description().toOptional().orElse("");
 
+                    if (title.contains("Application approved")) {
+                        newMember(JOINED, description, message);
+                    } else if (title.contains("New franchise member")) {
+                        newMember(JOINED, description, message);
+                    }
+                }
             }
-
+        } catch (Exception e) {
+            printException(e);
         }
-        return null;
+        return Mono.empty();
+    }
+
+
+    private void newMember(Pattern pattern, String description, Message message) throws IOException {
+        Matcher matcher = pattern.matcher(description);
+        if (matcher.find()) {
+            String memberId = matcher.group(1);
+            logger.info("Joining member " + memberId);
+            memberJoined(message, memberId);
+
+//            message.addReaction(Emoji.unicode("\uD83D\uDD2B")).block();
+        }
     }
 }

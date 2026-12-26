@@ -16,50 +16,60 @@ class ContractEstimator {
 
     private static final Logger logger = LogManager.getLogger("ouiBot");
 
+    /**
+     * Entry point for contract offers: picks the right calculation for the contract type and
+     * returns the text to display, or an empty string if it can't be estimated.
+     */
     String estimate(Contract contract, Profile profile, boolean patreon, List<FlexStats> stats) {
         ContractType type = ContractType.fromName(contract.getName());
         switch (type) {
             case SERVICE_SPECIALIST:
-                return countText(contract, profile, patreon,
+                return completeXText(contract, profile, patreon,
                         profile.getStatus().getTips(), ContractActionType.tips, false, stats);
             case OVERTIME_SPECIALIST:
-                return countText(contract, profile, patreon,
+                return completeXText(contract, profile, patreon,
                         profile.getStatus().getOt(), ContractActionType.overtime, false, stats);
             case SHIFT_SPECIALIST:
             case EXPRESS_CATERING:
-                return countText(contract, profile, patreon,
+                return completeXText(contract, profile, patreon,
                         profile.getStatus().getWork(), ContractActionType.work, false, stats);
-            // Known issue: only the work cooldown is used for double shifts.
             case DOUBLE_SHIFT:
-                return countText(contract, profile, patreon,
+                return completeXText(contract, profile, patreon,
                         profile.getStatus().getWork(), ContractActionType.overtimeWork, false, stats);
             case DOUBLE_TIME_SPECIALIST:
-                return earningsText(contract, profile, ContractActionType.overtimeWork, stats);
+                return earnXText(contract, profile, ContractActionType.overtimeWork, stats);
             case FRONT_OF_HOUSE_SPECIALIST:
-                return earningsText(contract, profile, ContractActionType.tipsWork, stats);
+                return earnXText(contract, profile, ContractActionType.tipsWork, stats);
             case CORPORATE_RESTRUCTURING:
             case SERVICE_RESTRUCTURING:
-                return earningsText(contract, profile, ContractActionType.all, stats);
+                return earnXText(contract, profile, ContractActionType.all, stats);
             case VIP_SERVICE:
-                return earningsText(contract, profile, ContractActionType.tips, stats);
+                return earnXText(contract, profile, ContractActionType.tips, stats);
             case VIP_CATERING:
-                return earningsText(contract, profile, ContractActionType.work, stats);
+                return earnXText(contract, profile, ContractActionType.work, stats);
             case VIP_OVERTIME:
-                return earningsText(contract, profile, ContractActionType.overtime, stats);
+                return earnXText(contract, profile, ContractActionType.overtime, stats);
             default:
                 return fallbackText(contract, profile, type, stats);
         }
     }
 
+    /**
+     * Handles types with no specific case, using the type's action or else the objective wording.
+     * Treats them as "earn $X" contracts.
+     */
     private String fallbackText(Contract contract, Profile profile, ContractType type, List<FlexStats> stats) {
         ContractActionType action = type.getAction() != null ? type.getAction() : actionFromObjective(contract);
         if (action == null || action == ContractActionType.tipsWork) {
             logger.info("estimateText - unhandled action type {} for {}", action, contract.getName());
             return "";
         }
-        return earningsText(contract, profile, action, stats);
+        return earnXText(contract, profile, action, stats);
     }
 
+    /**
+     * Works out which actions count from the objective text. Returns null if it can't tell.
+     */
     private ContractActionType actionFromObjective(Contract contract) {
         String objective = contract.getObjective();
         if (objective.contains("active income")) return ContractActionType.all;
@@ -70,8 +80,11 @@ class ContractEstimator {
         return null;
     }
 
-    /** Estimate for "earn $X" contracts. */
-    private String earningsText(Contract contract, Profile profile, ContractActionType type, List<FlexStats> stats) {
+    /**
+     * Builds the text for "earn $X" contracts: the time based on the player's history, and the
+     * time with no missed cooldowns, plus rep per hour for unstarted contracts.
+     */
+    private String earnXText(Contract contract, Profile profile, ContractActionType type, List<FlexStats> stats) {
         int value = objectiveValue(contract, false);
         if (profile.getOvertimeIncome() < 1 && profile.getWorkIncome() < 1 && profile.getTipsIncome() < 1) {
             return "";
@@ -107,9 +120,13 @@ class ContractEstimator {
                 .toString();
     }
 
-    /** Estimate for "complete X actions" contracts. */
-    String countText(Contract contract, Profile profile, boolean patreon, int cooldown,
-                     ContractActionType type, boolean remainingOnly, List<FlexStats> stats) {
+    /**
+     * Builds the text for "complete X actions" contracts. Adds a minute to work and tips
+     * cooldowns on non-Patreon servers. For double shifts, work and overtime run side by side.
+     * The time is split between participants.
+     */
+    String completeXText(Contract contract, Profile profile, boolean patreon, int cooldown,
+                         ContractActionType type, boolean remainingOnly, List<FlexStats> stats) {
         int value = objectiveValue(contract, remainingOnly);
         if (!patreon && type != ContractActionType.overtime) {
             cooldown++;
@@ -125,7 +142,7 @@ class ContractEstimator {
         int historical = ContractCalculator.historicalMinutes(stats, contract, type, value);
 
         StringBuilder text = new StringBuilder()
-                .append("To complete `").append(value).append("` ").append(type).append('\n');
+                .append("To complete `").append(value).append("` ").append(type.getName()).append('\n');
         if (historical > 0) {
             text.append(" - Grind estimate from your last week history **")
                     .append(ContractFormatter.duration(historical)).append("**")
@@ -140,6 +157,10 @@ class ContractEstimator {
                 .toString();
     }
 
+    /**
+     * The amount still to do (total minus progress) for started contracts, otherwise the number
+     * in backticks in the objective.
+     */
     private static int objectiveValue(Contract contract, boolean remainingOnly) {
         if (remainingOnly || contract.getObjective().contains("/")) {
             return (int) (contract.getTotal() - contract.getProgress());

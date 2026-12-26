@@ -24,18 +24,44 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** Posts and updates estimate embeds for TacoShack contract messages. */
+/** Posts and updates estimate embeds for TacoShack contract messages.
+ * _____________________________
+ * Contracts are
+ * _____________________________
+ * Double Time Specialist - work and ot - earn $x
+ * VIP Service - tips - earn $x
+ * VIP Catering - work - earn $x
+ * VIP Overtime - ot - earn $x
+ * Service Specialist - tips - do x
+ * Shift Specialist - work - do x
+ * Overtime Specialist - ot - do x
+ * Corporate Restructuring - work, ot, tips - earn $x
+ *
+ * Service Restructuring - work, ot, tips - earn $x
+ * Front-of-House Specialist - tips, work - earn $x
+ * Express Catering - work - do x
+ * Double Shift - work, ot - do x
+ *
+ *
+ *
+ */
 public class Contracts extends Action {
 
-    private static final String TACO_BOT_ID = "490707751832649738";
 
     private final List<String> patreonServers;
     private final ContractEstimator estimator = new ContractEstimator();
 
+    /**
+     * Loads the list of Patreon server IDs from config.
+     */
     public Contracts() {
         patreonServers = Arrays.asList(config.get("patreonServers").split(","));
     }
 
+    /**
+     * Handles new TacoShack messages: replies with estimates for an active contract or a list of
+     * contract offers.
+     */
     @Override
     public Mono<Object> doAction(Message message) {
         if (!isFromTacoBot(message) || !message.getEmbeds().isEmpty()) {
@@ -56,6 +82,10 @@ public class Contracts extends Action {
         return Mono.empty();
     }
 
+    /**
+     * Handles edited TacoShack messages: when one shows a single contract offer, posts or updates
+     * its detailed estimate and saves the contract.
+     */
     protected Mono<Object> doUpdateEvent(MessageUpdateEvent event) {
         Message message = event.getMessage().block();
         if (!isFromTacoBot(message)) {
@@ -93,6 +123,9 @@ public class Contracts extends Action {
 
     // ---- Handlers ----
 
+    /**
+     * Replies with the time left on an active contract and each participant's rewards.
+     */
     private void handleActiveContract(Message message) {
         Profile profile = loadProfile(message);
         Contract contract = ContractParser.parseContract(message);
@@ -112,6 +145,9 @@ public class Contracts extends Action {
         postEmbed(message, profile, embed.build());
     }
 
+    /**
+     * Replies with an estimate for each offered contract and saves the offers.
+     */
     private void handleContractOffers(Message message) {
         Profile profile = loadProfile(message);
         if (profile == null) {
@@ -132,6 +168,9 @@ public class Contracts extends Action {
     }
 
     // ---- Embed content ----
+    /**
+     * Adds the time-remaining field, based on money left or actions left depending on the type.
+     */
     private void addActiveEstimates(EmbedCreateSpec.Builder embed, Contract contract,
                                     Profile profile, Message message) {
         ActionFlags flags = ActionFlags.of(contract);
@@ -154,19 +193,19 @@ public class Contracts extends Action {
         List<String> estimates = new ArrayList<>();
 
         if (contract.isContractType(ContractType.DOUBLE_SHIFT)) {
-            estimates.add(estimator.countText(contract, profile, patreon,
+            estimates.add(estimator.completeXText(contract, profile, patreon,
                     profile.getStatus().getWork(), ContractActionType.overtimeWork, true, stats));
         } else {
             if (flags.work()) {
-                estimates.add(estimator.countText(contract, profile, patreon,
+                estimates.add(estimator.completeXText(contract, profile, patreon,
                         profile.getStatus().getWork(), ContractActionType.work, true, stats));
             }
             if (flags.tips()) {
-                estimates.add(estimator.countText(contract, profile, patreon,
+                estimates.add(estimator.completeXText(contract, profile, patreon,
                         profile.getStatus().getTips(), ContractActionType.tips, true, stats));
             }
             if (flags.overtime()) {
-                estimates.add(estimator.countText(contract, profile, patreon,
+                estimates.add(estimator.completeXText(contract, profile, patreon,
                         profile.getStatus().getOt(), ContractActionType.overtime, true, stats));
             }
         }
@@ -184,6 +223,9 @@ public class Contracts extends Action {
                 && (!flags.overtime() || profile.getOvertimeIncome() > 0);
     }
 
+    /**
+     * Builds the "It will take..." text for an active "earn $X" contract.
+     */
     private String remainingEarningsText(Contract contract, Profile profile, ActionFlags flags) {
         ContractEstimate estimate = ContractCalculator.estimateRemaining(profile, contract,
                 ContractCalculator.reminderTimes(profile), flags.work(), flags.overtime(), flags.tips());
@@ -196,6 +238,9 @@ public class Contracts extends Action {
                 + ContractFormatter.actionCounts(contract.getActionType(), estimate);
     }
 
+    /**
+     * Builds the detailed embed for one offer: length, income boost and reward values.
+     */
     private EmbedCreateSpec buildOfferEmbed(Contract contract, Profile profile, Message message) {
         List<FlexStats> stats = loadStats(profile);
         long hourIncome = contract.getHourIncomeBuff() > 0
@@ -224,10 +269,10 @@ public class Contracts extends Action {
 
     // ---- Discord and lookup helpers ----
 
-    private boolean isFromTacoBot(Message message) {
-        return TACO_BOT_ID.equals(message.getData().author().id().asString());
-    }
 
+    /**
+     * True if the message looks like a single contract offer.
+     */
     private boolean isContractOffer(Message message) {
         return ContractParser.hasType(message, ContractType.RESTRUCTURING)
                 || ContractParser.hasType(message, ContractType.VIP)
@@ -236,21 +281,33 @@ public class Contracts extends Action {
                 || ContractParser.hasType(message, ContractType.EXPRESS);
     }
 
+    /**
+     * True if the message is in one of the configured Patreon servers.
+     */
     private boolean isPatreonServer(Message message) {
         return message.getGuildId()
                 .map(guild -> patreonServers.contains(guild.asString()))
                 .orElse(false);
     }
 
+    /**
+     * Loads the profile of the user the message belongs to, or null if there isn't one.
+     */
     private Profile loadProfile(Message message) {
         String userName = getContainerUser(message);
         return userName == null ? null : ReminderUtils.loadProfileByUserName(userName);
     }
 
+    /**
+     * Loads the player's activity stats for the last week.
+     */
     private List<FlexStats> loadStats(Profile profile) {
         return ReminderUtils.loadFlexStats(0, 7, Collections.singletonList(profile.getName()));
     }
 
+    /**
+     * Starts an embed with the standard colour and the given title.
+     */
     private EmbedCreateSpec.Builder newEmbed(String title) {
         EmbedCreateSpec.Builder embed = EmbedCreateSpec.builder();
         embed.color(Color.SUMMER_SKY);
@@ -271,6 +328,9 @@ public class Contracts extends Action {
                 .block();
     }
 
+    /**
+     * Posts a new reply, records it against the source message and adds the reaction.
+     */
     private void postEmbed(Message source, Profile profile, EmbedCreateSpec embed) {
         Message reply = source.getChannel()
                 .flatMap(channel -> channel.createMessage(
@@ -280,6 +340,9 @@ public class Contracts extends Action {
         react(source, profile);
     }
 
+    /**
+     * {@code part} as a percentage of {@code whole}, or 0 if whole is 0.
+     */
     private static double percentOf(long part, long whole) {
         return whole == 0 ? 0 : (double) part / whole * 100;
     }
@@ -291,24 +354,39 @@ public class Contracts extends Action {
         private final boolean overtime;
         private final boolean tips;
 
+        /**
+         * Stores which actions apply.
+         */
         private ActionFlags(boolean work, boolean overtime, boolean tips) {
             this.work = work;
             this.overtime = overtime;
             this.tips = tips;
         }
 
+        /**
+         * True if work counts.
+         */
         boolean work() {
             return work;
         }
 
+        /**
+         * True if overtime counts.
+         */
         boolean overtime() {
             return overtime;
         }
 
+        /**
+         * True if tips count.
+         */
         boolean tips() {
             return tips;
         }
 
+        /**
+         * Works out the flags from the contract type, with the objective text as a fallback.
+         */
         static ActionFlags of(Contract contract) {
             boolean everything = isAny(contract,
                     ContractType.CORPORATE_RESTRUCTURING, ContractType.SERVICE_RESTRUCTURING);
@@ -332,6 +410,9 @@ public class Contracts extends Action {
             return new ActionFlags(work, overtime, tips);
         }
 
+        /**
+         * True if the contract is any of the given types.
+         */
         private static boolean isAny(Contract contract, ContractType... types) {
             return Arrays.stream(types).anyMatch(contract::isContractType);
         }

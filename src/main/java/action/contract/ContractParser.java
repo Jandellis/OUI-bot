@@ -25,23 +25,51 @@ final class ContractParser {
     private static final int SECTION = 9;
     private static final int TEXT_DISPLAY = 10;
 
+    // "**+50%** Work Payout"  ->  "+50", "Work Payout"
     private static final Pattern EFFECT = Pattern.compile("\\*\\*([+-]\\d+)%\\*\\*\\s+(.*)");
+
+    // "**Progress:** `$2,500/$10,000`" or "**Progress:** `40/100`"  ->  "2,500", "10,000"
     private static final Pattern PROGRESS = Pattern.compile("\\*\\*Progress:\\*\\*\\s*[^`]*`\\$?([\\d,]+)/\\$?([\\d,]+)`");
+
+    // "**Objective:** Earn `$50,000` from tips"  ->  "50,000"
     private static final Pattern OBJECTIVE_TOTAL = Pattern.compile("\\*\\*Objective:\\*\\*.*`\\$?([\\d,]+)`");
+
+    // "### 📋 Shift Specialist"  ->  "Shift Specialist"
     private static final Pattern HEADING_NAME = Pattern.compile("^#{1,3}\\s+\\S+\\s+(.+)$");
+
+    // "**VIP Service**"  ->  "VIP Service"
     private static final Pattern BOLD_NAME = Pattern.compile("\\*\\*(.+?)\\*\\*");
+
+    // "**Objective:** Complete `100` work shifts"  ->  "Complete `100` work shifts"
     private static final Pattern OBJECTIVE = Pattern.compile("\\*\\*Objective:\\*\\*\\s*(.+)");
+
+    // "**Rewards:** 💰 $1,000, +10 Rep"  ->  "💰 $1,000, +10 Rep"
     private static final Pattern REWARDS = Pattern.compile("\\*\\*Rewards:\\*\\*\\s*(.+)");
+
+    // "+10 Rep" or "+10 Reputation"  ->  "10"
     private static final Pattern REP = Pattern.compile("\\+(\\d+)\\s+Rep(?:utation)?");
+
+    // "**Reputation:** +10 Reputation" or "**Reputation:** 10 Reputation"  ->  "10"
     private static final Pattern REPUTATION = Pattern.compile("\\+?(\\d+)\\s+Reputation");
+
+    // "<@123456789012345678> `$2,500` (`25%`)"  ->  "123456789012345678", "2,500", "25"
     private static final Pattern PARTICIPANT = Pattern.compile("<@(\\d+)>.*?`\\$?([\\d,]+)`.*?\\(`(\\d+)%`\\)");
+
+    // "💰 $1,000"  ->  "💰 ", "$1,000", ""
+    // "🎫 2 Coupons"  ->  "🎫 ", "2", " Coupons"
     private static final Pattern REWARD_QUANTITY = Pattern.compile("([^\\d$]*)(\\$?[\\d,]+)(.*)");
     /** Splits on commas, but not the thousands separators inside a number. */
     private static final String REWARD_SEPARATOR = ",\\s*(?=[^\\d])";
 
+    /**
+     * Not instantiable: every method is static.
+     */
     private ContractParser() {
     }
 
+    /**
+     * True if any text in the message, including inside sections, contains the type's name.
+     */
     static boolean hasType(Message message, ContractType type) {
         if (message.getData().components().isAbsent()) {
             logger.info("hasType - components absent");
@@ -92,6 +120,9 @@ final class ContractParser {
         return contract;
     }
 
+    /**
+     * Reads rewards, reputation, objective and progress from one line into the contract.
+     */
     private static void parseDetailLine(Contract contract, String line) {
         if (line.contains("Rewards:")) {
             contract.setRewards(line.replaceAll(".*\\*\\*Rewards:\\*\\*\\s*", "").trim());
@@ -113,6 +144,9 @@ final class ContractParser {
         }
     }
 
+    /**
+     * Applies one buff line, such as "**+50%** Work Payout", as a multiplier on the contract.
+     */
     private static void parseEffectLine(Contract contract, String line) {
         Matcher effect = EFFECT.matcher(line.trim());
         if (!effect.find()) {
@@ -164,6 +198,9 @@ final class ContractParser {
         return contracts;
     }
 
+    /**
+     * Parses one offer block into a contract. Returns null if the name or objective is missing.
+     */
     private static Contract parseOffer(String text) {
         String name = null;
         String objective = null;
@@ -227,6 +264,10 @@ final class ContractParser {
         contract.setRewardList(rewards);
     }
 
+    /**
+     * Adds each participant as [userId, amount, percent of total], then an "Unclaimed" entry.
+     * Note that its amount holds the claimed sum; only its percent is the unclaimed share.
+     */
     private static void parseParticipants(String text, Contract contract, List<String[]> participants) {
         long claimed = 0;
         for (String line : text.split("\n")) {
@@ -242,6 +283,9 @@ final class ContractParser {
         participants.add(new String[]{"Unclaimed", Long.toString(claimed), Integer.toString(unclaimedPercent)});
     }
 
+    /**
+     * Turns the contract's reward string into typed rewards, skipping unknown types.
+     */
     static List<Reward> parseRewards(Contract contract) {
         List<Reward> rewards = new ArrayList<>();
         if (contract.getRewards() == null || contract.getRewards().isEmpty()) {
@@ -266,6 +310,9 @@ final class ContractParser {
         return rewards;
     }
 
+    /**
+     * Returns the children of all top-level components, flattened into one list.
+     */
     private static List<ComponentData> items(Message message) {
         List<ComponentData> items = new ArrayList<>();
         Possible<List<ComponentData>> top = message.getData().components();
@@ -275,10 +322,16 @@ final class ContractParser {
         return items;
     }
 
+    /**
+     * A component's children, or an empty list if it has none.
+     */
     private static List<ComponentData> children(ComponentData component) {
         return component.components().isAbsent() ? Collections.emptyList() : component.components().get();
     }
 
+    /**
+     * The content of every text component in the list.
+     */
     private static List<String> texts(List<ComponentData> components) {
         return components.stream()
                 .filter(c -> c.type() == TEXT_DISPLAY && !c.content().isAbsent())
@@ -286,17 +339,26 @@ final class ContractParser {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * True if the component is a text component containing {@code needle}.
+     */
     private static boolean containsText(ComponentData component, String needle) {
         return component.type() == TEXT_DISPLAY
                 && !component.content().isAbsent()
                 && component.content().get().contains(needle);
     }
 
+    /**
+     * The trimmed first capture group of the pattern, or null if it doesn't match.
+     */
     private static String firstGroup(Pattern pattern, String input) {
         Matcher m = pattern.matcher(input);
         return m.find() ? m.group(1).trim() : null;
     }
 
+    /**
+     * Sets the contract's reputation if the pattern finds one in the line.
+     */
     private static void applyRep(Contract contract, Pattern pattern, String line) {
         String rep = firstGroup(pattern, line);
         if (rep != null) {
@@ -304,6 +366,9 @@ final class ContractParser {
         }
     }
 
+    /**
+     * Parses a number with thousands separators, such as "1,000".
+     */
     private static long parseNumber(String number) {
         return Long.parseLong(number.replace(",", ""));
     }

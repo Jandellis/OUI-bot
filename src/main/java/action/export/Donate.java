@@ -2,10 +2,13 @@ package action.export;
 
 import action.Action;
 import action.export.model.MemberDonations;
+import action.reminder.EmbedAction;
+import action.reminder.EmbedMessage;
 import discord4j.common.util.Snowflake;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.emoji.Emoji;
 import discord4j.discordjson.Id;
+import discord4j.discordjson.json.EmbedData;
 import discord4j.discordjson.json.MemberData;
 import discord4j.rest.http.client.ClientException;
 import reactor.core.publisher.Mono;
@@ -16,9 +19,11 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
-public class Donate extends Action {
+public class Donate extends Action implements EmbedAction {
 
 
     String guildId;
@@ -27,6 +32,9 @@ public class Donate extends Action {
     Long firstWarning;
     Long secondWarning;
     String warnChannel;
+
+    // "Rideouts Rad Tacos and Such (<@1234>) donated **$150,000** to the franchise."  ->  "1234", "150,000"
+    private static final Pattern DONATION = Pattern.compile("<@!?(\\d+)>\\)? donated \\*\\*\\$([\\d,]+)\\*\\*");
 
     public Donate() {
         param = "has donated ";
@@ -41,52 +49,67 @@ public class Donate extends Action {
     @Override
     public Mono<Object> doAction(Message message) {
 
-
-        try {
-
-            if (message.getChannelId().asString().equals(log)) {
-                if (message.getContent().contains(param)) {
-                    logger.info("Donated to the franchise " + message.getContent());
-
-                    String memberId = message.getContent().split("`")[1].split("]")[0].substring(1);
-                    //Donated to the franchise **Top Tacos Throughout Ten Towns** `[292839877563908097]` has donated `$100`
-                    long donation = Long.parseLong(message.getContent().split("`")[3].replace("`", "").replace(",", "").replace("$", ""));
-
-                    ExportUtils.updateFranchiseDonations("oui", donation);
-
-                    logger.info("Member donated " + memberId + ", $" + donation);
-
-                    ExportUtils.updateMemberDonations(memberId, donation);
-                    ExportUtils.updateDonationLog(memberId, donation, Timestamp.from(message.getTimestamp()));
-
-
-                    try {
-                        List<Id> roles = client.getGuildById(Snowflake.of(guildId)).getMember(Snowflake.of(memberId)).block().roles();
-
-                        MemberDonations donations = ExportUtils.loadMemberDonations(memberId);
-                        boolean check = true;
-                        while (check) {
-                            check = clearWarnings(memberId, donations.getDonation(), roles);
-                            donations = ExportUtils.loadMemberDonations(memberId);
-                        }
-                    } catch (ClientException e) {
-                        logger.info("user left the server " + memberId);
-                    }
-
-                    //add to total for that member
-
-                    //if total more than 5mill and has warning
-                    //lower warning level
-                    //if still more than 5mill, check again. maybe have some kind of while loop or something??
-
-                    message.addReaction(Emoji.unicode("\uD83D\uDCB0")).block();
-                    return Mono.empty();
-                }
-            }
-
-        } catch (Exception e) {
-            printException(e);
-        }
+//
+//        try {
+//
+//            if (message.getChannelId().asString().equals(log)) {
+//
+//                if (!isFromTacoBot(message) || !message.getEmbeds().isEmpty()) {
+//                    return Mono.empty();
+//                }
+//
+//                if (message.getEmbeds().get(0).getDescription().get().contains(" to the franchise.")) {
+//                    String desc = message.getEmbeds().get(0).getDescription().get();
+//                    logger.info("Donated to the franchise " + desc);
+//
+//                    Matcher matcher = DONATION.matcher(desc);
+//                    String memberId;
+//                    long donation;
+//                    if (matcher.find()) {
+//                        memberId = matcher.group(1);                               // "1234"
+//                        donation = Long.parseLong(matcher.group(2).replace(",", ""));  // 150000
+//                    } else {
+//                        return Mono.empty();
+//                    }
+//
+//                    //Rideouts Rad Tacos and Such (@Margie ᓚᘏᗢ ♡) donated $150,000 to the franchise.
+//
+//
+//                    ExportUtils.updateFranchiseDonations("oui", donation);
+//
+//                    logger.info("Member donated " + memberId + ", $" + donation);
+//
+//                    ExportUtils.updateMemberDonations(memberId, donation);
+//                    ExportUtils.updateDonationLog(memberId, donation, Timestamp.from(message.getTimestamp()));
+//
+//
+//                    try {
+//                        List<Id> roles = client.getGuildById(Snowflake.of(guildId)).getMember(Snowflake.of(memberId)).block().roles();
+//
+//                        MemberDonations donations = ExportUtils.loadMemberDonations(memberId);
+//                        boolean check = true;
+//                        while (check) {
+//                            check = clearWarnings(memberId, donations.getDonation(), roles);
+//                            donations = ExportUtils.loadMemberDonations(memberId);
+//                        }
+//                    } catch (ClientException e) {
+//                        logger.info("user left the server " + memberId);
+//                    }
+//
+//                    //add to total for that member
+//
+//                    //if total more than 5mill and has warning
+//                    //lower warning level
+//                    //if still more than 5mill, check again. maybe have some kind of while loop or something??
+//
+//                    message.addReaction(Emoji.unicode("\uD83D\uDCB0")).block();
+//                    return Mono.empty();
+//                }
+//            }
+//
+//        } catch (Exception e) {
+//            printException(e);
+//        }
 
         return Mono.empty();
     }
@@ -159,4 +182,70 @@ public class Donate extends Action {
         return false;
     }
 
+    @Override
+    public Mono<Object> handleEmbedAction(Message message, List<EmbedData> embedData) {
+
+        try {
+
+            if (message.getChannelId().asString().equals(log)) {
+
+//                if (!isFromTacoBot(message) || !message.getEmbeds().isEmpty()) {
+//                    return Mono.empty();
+//                }
+
+                if (embedData.get(0).description().get().contains(" to the franchise.")) {
+                    String desc = embedData.get(0).description().get();
+                    logger.info("Donated to the franchise " + desc);
+
+                    Matcher matcher = DONATION.matcher(desc);
+                    String memberId;
+                    long donation;
+                    if (matcher.find()) {
+                        memberId = matcher.group(1);                               // "1234"
+                        donation = Long.parseLong(matcher.group(2).replace(",", ""));  // 150000
+                    } else {
+                        return Mono.empty();
+                    }
+
+                    //Rideouts Rad Tacos and Such (@Margie ᓚᘏᗢ ♡) donated $150,000 to the franchise.
+
+
+                    ExportUtils.updateFranchiseDonations("oui", donation);
+
+                    logger.info("Member donated " + memberId + ", $" + donation);
+
+                    ExportUtils.updateMemberDonations(memberId, donation);
+                    ExportUtils.updateDonationLog(memberId, donation, Timestamp.from(message.getTimestamp()));
+
+
+                    try {
+                        List<Id> roles = client.getGuildById(Snowflake.of(guildId)).getMember(Snowflake.of(memberId)).block().roles();
+
+                        MemberDonations donations = ExportUtils.loadMemberDonations(memberId);
+                        boolean check = true;
+                        while (check) {
+                            check = clearWarnings(memberId, donations.getDonation(), roles);
+                            donations = ExportUtils.loadMemberDonations(memberId);
+                        }
+                    } catch (ClientException e) {
+                        logger.info("user left the server " + memberId);
+                    }
+
+                    //add to total for that member
+
+                    //if total more than 5mill and has warning
+                    //lower warning level
+                    //if still more than 5mill, check again. maybe have some kind of while loop or something??
+
+                    message.addReaction(Emoji.unicode("\uD83D\uDCB0")).block();
+                    return Mono.empty();
+                }
+            }
+
+        } catch (Exception e) {
+            printException(e);
+        }
+
+        return Mono.empty();
+    }
 }

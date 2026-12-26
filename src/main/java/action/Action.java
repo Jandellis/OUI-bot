@@ -658,4 +658,12 @@ public String getContainerUser(Message message) {
             message.addReaction(Emoji.unicode(react)).block();
         }
     }
+
+    /**
+     * True if the message was sent by the TacoShack bot.
+     */
+    protected boolean isFromTacoBot(Message message) {
+        return tacoBot.equals(message.getData().author().id().asString());
+    }
+
 }

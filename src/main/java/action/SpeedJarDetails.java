@@ -1,25 +1,22 @@
 package action;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class SpeedJarDetails {
 
-    private static HashMap<String, SpeedJarDetails> map = new HashMap();
+    private static final ConcurrentMap<String, SpeedJarDetails> map = new ConcurrentHashMap<>();
 
-    private boolean active;
-    private int messages;
+    private volatile boolean active;
+    private final AtomicInteger messages = new AtomicInteger();
 
     public static SpeedJarDetails getSpeedJarDetails(String channel) {
-        if (!map.containsKey(channel)) {
-            SpeedJarDetails details = new SpeedJarDetails();
-            map.put(channel, details);
-        }
-        return map.get(channel);
+        // creates the entry only if it's missing, safely across threads
+        return map.computeIfAbsent(channel, key -> new SpeedJarDetails());
     }
 
     private SpeedJarDetails() {
-        active = false;
-        messages = 0;
     }
 
     public boolean isActive() {
@@ -31,13 +28,14 @@ public class SpeedJarDetails {
     }
 
     public int getMessages() {
-        return messages;
+        return messages.get();
     }
 
     public void addMessage() {
-        messages++;
+        messages.incrementAndGet();
     }
+
     public void resetMessages() {
-        messages = 0;
+        messages.set(0);
     }
 }

@@ -37,7 +37,6 @@ public class SpeedJar extends Action {
     String recruiter;
     String everyone;
     String customerBot = "526268502932455435";
-//    String customerBot = "292839877563908097";
 
 //    ScheduledExecutorService executorService = Executors.newScheduledThreadPool(2);
 
@@ -84,6 +83,7 @@ public class SpeedJar extends Action {
                     for (Embed embed: message.getEmbeds()){
                         if (embed.getDescription().isPresent()) {
                             if (embed.getDescription().get().contains("Speed Jar has begun")){
+                                logger.info("Speed Jar has begun");
                                 SpeedJarDetails details = SpeedJarDetails.getSpeedJarDetails(message.getChannelId().asString());
                                 if (!details.isActive()) {
                                     SpeedJarDetails.getSpeedJarDetails(message.getChannelId().asString()).setActive(true);
@@ -108,7 +108,7 @@ public class SpeedJar extends Action {
                                         });
                                     }
                                 } else {
-                                    logger.info("Speed Jar already started!");
+                                    logger.info("Speed Jar not active");
                                 }
                             }
                         }
@@ -156,6 +156,11 @@ public class SpeedJar extends Action {
     }
 
     private void lock() {
+        SpeedJarDetails details = SpeedJarDetails.getSpeedJarDetails(speedJarChannel);
+        if (details.isActive()) {
+            details.setActive(false);
+            details.resetMessages();
+        }
 
         Utils.deleteReminder(SystemReminderType.speedJarLock);
         PermissionSet deined = PermissionSet.of(Permission.SEND_MESSAGES);
@@ -176,11 +181,6 @@ public class SpeedJar extends Action {
                             return Mono.empty();
                         }
                 ).block();
-        SpeedJarDetails details = SpeedJarDetails.getSpeedJarDetails(speedJarChannel);
-        if (details.isActive()) {
-            details.setActive(false);
-            details.resetMessages();
-        }
         client.getChannelById(Snowflake.of(speedJarChannel)).createMessage("Thanks for playing speed jar, locked channel for 11.5 hours").block();
     }
 
@@ -210,14 +210,13 @@ public class SpeedJar extends Action {
 
 
     public void runLock(long delay) {
-        Runnable taskWrapper = new Runnable() {
-
-            @Override
-            public void run() {
+        Runnable taskWrapper = () -> {
+            try {
                 logger.info("running lock");
                 lock();
+            } catch (Exception e) {
+                printException(e);
             }
-
         };
 
         LocalDateTime lockTime = LocalDateTime.now().plusMinutes(delay);
@@ -241,8 +240,12 @@ public class SpeedJar extends Action {
 
             @Override
             public void run() {
-                logger.info("running unlock");
-                unlock();
+                try {
+                    logger.info("running unlock");
+                    unlock();
+                } catch (Exception e) {
+                    printException(e);
+                }
             }
 
         };

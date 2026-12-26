@@ -1,9 +1,11 @@
 package action;
 
 import action.export.ExportUtils;
+import action.reminder.EmbedAction;
 import discord4j.common.util.Snowflake;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.emoji.Emoji;
+import discord4j.discordjson.json.EmbedData;
 import discord4j.discordjson.json.MemberData;
 import discord4j.rest.http.client.ClientException;
 import reactor.core.publisher.Mono;
@@ -12,9 +14,12 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
-public class Left extends Action {
+public class Left extends Action implements EmbedAction {
 
 
     String guildId;
@@ -22,6 +27,12 @@ public class Left extends Action {
     String log;
     String logPond;
     String hitThread;
+
+    // "<@1234> removed <@4566> from the franchise"  ->  "4566"
+    private static final Pattern REMOVED = Pattern.compile("removed <@!?(\\d+)>");
+    // **New Shack** (<@1572095759292047388>) left the franchise.
+    // "thisPerson (<@5678>) left the franchise"  ->  "5678"
+    private static final Pattern LEFT = Pattern.compile("<@!?(\\d+)>\\)? left");
 
     public Left() {
         param = "has left the franchise!";
@@ -108,6 +119,24 @@ public class Left extends Action {
         return Mono.empty();
     }
 
+    private void removeRoles(String memberId) {
+        MemberData memberData;
+        try {
+
+            memberData = client.getMemberById(Snowflake.of("1226485670923599902"), Snowflake.of(memberId)).getData().block();
+
+            memberData.roles().forEach(id -> {
+                logger.info("Removed role " + id);
+                client.getGuildById(Snowflake.of("1226485670923599902")).removeMemberRole(
+                        Snowflake.of(memberId),
+                        Snowflake.of(id),
+                        "user kicked").block();
+            });
+        } catch (ClientException e) {
+            logger.info("user left the server " + memberId);
+        }
+    }
+
     private void deleteOldMessages(String memberId) throws IOException {
         BufferedReader br = new BufferedReader(new FileReader(new File("hitlist.txt")));
         String line;
@@ -127,4 +156,36 @@ public class Left extends Action {
         br.close();
     }
 
+    @Override
+    public Mono<Object> handleEmbedAction(Message message, List<EmbedData> embedData) {
+        try {
+            if (message.getData().author().id().asString().equals(tacoBot)) {
+                if (!embedData.isEmpty()) {
+                    String title = embedData.get(0).title().toOptional().orElse("");
+                    String description = embedData.get(0).description().toOptional().orElse("");
+
+                    if (title.contains("Member removed")) {
+                        removeMember(REMOVED, description, message);
+                    } else if (title.contains("Member left")) {
+                        removeMember(LEFT, description, message);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            printException(e);
+        }
+        return Mono.empty();
+    }
+
+    private void removeMember(Pattern pattern, String description, Message message) throws IOException {
+        Matcher matcher = pattern.matcher(description);
+        if (matcher.find()) {
+            String memberId = matcher.group(1);
+            logger.info("Removing member " + memberId);
+            removeRoles(memberId);
+            deleteOldMessages(memberId);
+
+            message.addReaction(Emoji.unicode("\uD83D\uDD2B")).block();
+        }
+    }
 }

@@ -7,6 +7,7 @@ import action.Karen;
 import action.Left;
 import action.RushHour;
 import action.Welcome;
+import action.export.Donate;
 import action.reminder.model.Profile;
 import action.reminder.model.Reminder;
 import action.sm.UpdateAlerts;
@@ -109,6 +110,10 @@ public class EmbedMessage extends Action {
         Left left = new Left();
         left.action(gateway, client);
         embedActions.add(left);
+
+        Donate donate = new Donate();
+        donate.action(gateway, client);
+        embedActions.add(donate);
 
     }
 
