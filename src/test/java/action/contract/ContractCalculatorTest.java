@@ -88,6 +88,15 @@ class ContractCalculatorTest {
     }
 
     @Test
+    void calculatesDailyExpressContact() {
+        Contract contract = new Contract("express", "Complete 84 work shifts", " 11 Coupons");
+        contract.setWorkBuff(0.81);
+        contract.setWorkCoolDown(0.71);
+
+        assertEquals(432_420L, ContractCalculator.dailyMaxIncome(profile, contract, 0));
+    }
+
+    @Test
     void usesWeeklyHistoryForActionCounts() {
         int minutes = ContractCalculator.historicalMinutes(
                 Arrays.asList(workStats(0), workStats(700)), contract(0), ContractActionType.work, 50);

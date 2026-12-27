@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.Collections;
 
 import static action.contract.TestData.profile;
+import static action.contract.TestData.profileBob;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /*
@@ -61,6 +62,17 @@ class ContractEstimatorTest {
         String text = estimate(ContractType.DOUBLE_SHIFT, "Complete `100` actions", 100, true);
 
         assertTrue(text.contains("without missing cooldowns **12h 30m**"), text);
+    }
+
+    @Test
+    void expressCateringWork() {
+
+        Contract contract = new Contract(ContractType.EXPRESS_CATERING.getName(), "Complete `100` work", "", 10, 100);
+        contract.setWorkCoolDown(0.50);
+        contract.setWorkBuff(0.81);
+        String text = estimator.estimate(contract, profileBob(), true, Collections.emptyList());
+
+        assertTrue(text.contains("without missing cooldowns **5h 0m**"), text);
     }
 
     @Test

@@ -28,6 +28,19 @@ final class TestData {
         return profile;
     }
 
+
+    static Profile profileBob() {
+        Profile profile = mock(Profile.class, RETURNS_DEEP_STUBS);
+        when(profile.getName()).thenReturn("bob");
+        when(profile.getWorkIncome()).thenReturn(1000);
+        when(profile.getTipsIncome()).thenReturn(1000);
+        when(profile.getOvertimeIncome()).thenReturn(1500);
+        when(profile.getStatus().getWork()).thenReturn(6);
+        when(profile.getStatus().getTips()).thenReturn(2);
+        when(profile.getStatus().getOt()).thenReturn(30);
+        return profile;
+    }
+
     static FlexStats workStats(int totalWork) {
         FlexStats stats = mock(FlexStats.class);
         when(stats.getWork()).thenReturn((long) totalWork);

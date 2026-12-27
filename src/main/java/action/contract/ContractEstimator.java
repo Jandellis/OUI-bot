@@ -125,18 +125,29 @@ class ContractEstimator {
      * cooldowns on non-Patreon servers. For double shifts, work and overtime run side by side.
      * The time is split between participants.
      */
-    String completeXText(Contract contract, Profile profile, boolean patreon, int cooldown,
+    String completeXText(Contract contract, Profile profile, boolean patreon, double cooldown,
                          ContractActionType type, boolean remainingOnly, List<FlexStats> stats) {
         int value = objectiveValue(contract, remainingOnly);
         if (!patreon && type != ContractActionType.overtime) {
             cooldown++;
         }
-
-        double minutesPerAction = cooldown;
-        if (type == ContractActionType.overtimeWork) {
-            // cooldown is the work one here; overtime runs alongside it
-            int overtime = profile.getStatus().getOt();
-            minutesPerAction = (double) cooldown * overtime / (cooldown + overtime);
+        double minutesPerAction = 1;
+        switch (type) {
+            case overtime:
+                minutesPerAction = cooldown * contract.getOvertimeCoolDown();
+                break;
+            case work:
+                minutesPerAction = cooldown * contract.getWorkCoolDown();
+                break;
+            case tips:
+                minutesPerAction = cooldown * contract.getTipsCoolDown();
+                break;
+            case overtimeWork:
+                // cooldown is the work one here; overtime runs alongside it
+                cooldown = cooldown * contract.getWorkCoolDown();
+                double overtime = profile.getStatus().getOt() * contract.getOvertimeCoolDown();
+                minutesPerAction = (double) cooldown * overtime / (cooldown + overtime);
+                break;
         }
         int minutes = (int) Math.round(minutesPerAction * value / contract.participantCount());
         int historical = ContractCalculator.historicalMinutes(stats, contract, type, value);
